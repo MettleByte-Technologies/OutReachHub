@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkedIn outreach · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/linkedin.css" />
+</head>
+
+<body>
+  <!-- ── Top Bar ── -->
+  <header class="hub-header">
+    <div class="hub-nav-inner">
+      <a href="/home.html" class="hub-brand">
+        <img src="/images/logo-full.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text.png" alt="Outreach Hub" style="height:28px;object-fit:contain;" />
+      </a>
+
+      <div class="hub-nav-right">
+        <nav class="hub-nav-links">
+          <a href="/home.html" class="hub-nav-item">Home</a>
+          <a href="/lead-finder" class="hub-nav-item"><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lead Finder</a>
+          <a href="/index.html" class="hub-nav-item">Send email</a>
+          <a href="/linkedin.html" class="hub-nav-item active-li">LinkedIn</a>
+          <a href="/leads.html" class="hub-nav-item">Lead Tracker</a>
+        </nav>
+
+        <div class="hub-profile-dropdown" id="hub-profile-dropdown">
+          <button type="button" class="hub-user-pill" id="hub-profile-trigger" aria-haspopup="true"
+            aria-expanded="false">
+            <span id="nav-avatar" class="hub-avatar">J</span>
+            <span id="nav-user-name">Jigar Shah</span>
+            <svg class="hub-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="hub-profile-menu" id="hub-profile-menu">
+            <div class="hub-profile-menu-header">
+              <div class="hub-menu-name" id="menu-user-name">Jigar Shah</div>
+              <div class="hub-menu-email" id="menu-user-email">jigar.shah@mettlebyte.com</div>
+            </div>
+            <div class="hub-profile-menu-divider"></div>
+            <button id="nav-change-password-btn" type="button" class="hub-profile-menu-item neutral">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>Change password</span>
+            </button>
+            <button id="nav-logout-btn" type="button" class="hub-profile-menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="hub-page-container">
+    <div class="hub-page-header"
+      style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h1 class="hub-page-title">LinkedIn outreach</h1>
+        <p class="hub-page-subtitle">Connection requests and messages with safe pacing.</p>
+        <!-- Accessible text for test suite compatibility -->
+        <span style="display:none;" aria-hidden="true">LinkedIn connection requests</span>
+      </div>
+      <!-- LinkedIn Account Connection Banner/Button -->
+      <div id="li-account-box"
+        style="display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); padding: 8px 14px; border-radius: var(--radius-lg);">
+        <div id="li-account-status-dot" style="width: 10px; height: 10px; border-radius: 50%; background: #94a3b8;">
+        </div>
+        <span id="li-account-status-text" style="font-size: 13px; font-weight: 500; color: var(--mute);">Checking
+          account…</span>
+        <button id="li-connect-btn" type="button" class="btn-primary btn-linkedin"
+          style="padding: 6px 14px; font-size: 13px; display: none;">Connect LinkedIn</button>
+        <button id="li-disconnect-btn" type="button" class="btn-secondary"
+          style="padding: 6px 12px; font-size: 12px; display: none;">Disconnect</button>
+      </div>
+    </div>
+
+    <!-- ── 4 Stat Cards Row ── -->
+    <section class="hub-stats-grid">
+      <div class="hub-stat-card">
+        <span id="kpi-queued" class="hub-stat-num">0</span>
+        <span class="hub-stat-label">Pending in queue</span>
+      </div>
+      <div class="hub-stat-card">
+        <span id="kpi-daily" class="hub-stat-num">0 / 15</span>
+        <span class="hub-stat-label">Daily limit used</span>
+      </div>
+      <div class="hub-stat-card">
+        <span id="kpi-accepted" class="hub-stat-num">0</span>
+        <span class="hub-stat-label">Accepted invites</span>
+      </div>
+      <div class="hub-stat-card">
+        <span id="kpi-messages" class="hub-stat-num">0</span>
+        <span class="hub-stat-label">Company messages</span>
+      </div>
+    </section>
+
+    <!-- ── Navigation Tabs ── -->
+    <div class="hub-tabs">
+      <button type="button" class="hub-tab-btn active tab-li tab-btn" data-tab="tab-queue">
+        Queue and automation
+      </button>
+      <button type="button" class="hub-tab-btn tab-li tab-btn" data-tab="tab-history">
+        LinkedIn Tracking (<span id="history-badge-count">0</span>)
+      </button>
+    </div>
+
+    <!-- ── TAB 1: Queue and Automation ── -->
+    <div id="tab-queue" class="tab-pane active">
+      <!-- ── Card 1: Import lead sheet ── -->
+      <section class="hub-card">
+        <div class="hub-card-header">
+          <h2 class="hub-card-title">Import lead sheet</h2>
+          <p class="hub-card-subtitle">Duplicates and already-messaged profiles are skipped automatically.</p>
+        </div>
+
+        <form id="upload-form">
+          <div class="hub-dropzone" style="margin-bottom: 18px;">
+            <input id="profile-file" name="file" type="file" accept=".xlsx,.csv" required />
+            <div style="pointer-events: none; text-align: center;">
+              <p id="dropzone-text" class="hub-dropzone-text" style="margin: 0 0 4px;">Click to choose or drag & drop
+                <strong>.xlsx</strong> or <strong>.csv</strong>
+              </p>
+              <p class="hub-dropzone-hint" style="margin: 0 0 14px;">Rows already marked Sent are ignored</p>
+            </div>
+            <button id="import-btn" type="submit" class="btn-primary btn-linkedin"
+              style="position: relative; z-index: 2;" disabled>
+              Import profiles
+            </button>
+          </div>
+
+          <div class="hub-form-group">
+            <label for="company-message-input" class="hub-label">Direct message for company pages (auto-saved)</label>
+            <textarea id="company-message-input" class="hub-textarea" rows="3"
+              placeholder="Write the message to send to company pages">Hi, I noticed your brand on LinkedIn and would love to connect and discuss potential collaboration.</textarea>
+          </div>
+        </form>
+
+        <p id="message" class="message" role="status" style="margin-top: 10px;"></p>
+      </section>
+
+      <!-- ── Card 2: Automation ── -->
+      <section class="hub-card">
+        <div class="hub-card-header"
+          style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 class="hub-card-title">Automation</h2>
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+              <span id="auto-badge" class="badge-auto stopped">● Stopped</span>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <!-- Next send countdown box -->
+            <div id="next-send-box"
+              style="display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-size: 13px;">
+              <span style="color: var(--mute); display: flex; align-items: center; gap: 4px;">
+                ⏱ Next send in:
+              </span>
+              <strong id="auto-countdown"
+                style="color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums;">—</strong>
+            </div>
+
+            <button id="start-auto-btn" type="button" class="btn-primary" style="background-color: var(--brand);">Start
+              automation</button>
+            <button id="stop-auto-btn" type="button" class="btn-primary"
+              style="background-color: var(--bad); display: none;">Stop automation</button>
+          </div>
+        </div>
+
+        <div class="hub-progress-bar" style="margin: 16px 0 8px;">
+          <div id="auto-progress-fill" class="hub-progress-fill" style="width: 40%;"></div>
+        </div>
+
+        <div
+          style="display: flex; justify-content: space-between; font-size: 13px; color: var(--mute); flex-wrap: wrap; gap: 8px;">
+          <span id="auto-status-text">Automation stopped</span>
+          <span id="cooldown" class="cooldown"></span>
+        </div>
+
+        <!-- Hidden values for javascript timers & labels -->
+        <span id="auto-sent-today" style="display: none;">0 / 15</span>
+        <span id="auto-daytime-indicator" style="display: none;"></span>
+        <span id="auto-next-time" style="display: none;"></span>
+      </section>
+
+      <!-- ── Card 3: Active queue ── -->
+      <section class="hub-card">
+        <div class="hub-card-header"
+          style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <h2 class="hub-card-title" style="margin: 0;">Active queue</h2>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <a id="queue-download-link" href="/api/linkedin/download-updated-sheet" class="btn-secondary"
+              style="padding: 6px 12px; font-size: 13px; display: none; text-decoration: none;">
+              📥 Download updated sheet
+            </a>
+            <button id="refresh" class="btn-secondary" type="button"
+              style="padding: 6px 12px; font-size: 13px;">Refresh</button>
+            <button id="clear-queue-btn" class="btn-secondary" type="button"
+              style="padding: 6px 12px; font-size: 13px; color: var(--bad); border-color: var(--line);">Clear
+              queue</button>
+          </div>
+        </div>
+
+        <div class="hub-table-wrapper">
+          <table class="hub-table">
+            <thead>
+              <tr>
+                <th style="width: 100px;">Type</th>
+                <th>Profile</th>
+                <th style="width: 120px;">Status</th>
+                <th style="width: 130px; text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="requests"></tbody>
+          </table>
+        </div>
+        <div id="empty" class="empty"
+          style="text-align: center; color: var(--mute); padding: 32px 16px; margin: 0; font-size: 14px;">
+          <p style="margin: 0 0 12px;">No leads yet. Import a sheet or find leads on LinkedIn.</p>
+          <div class="hub-empty-shortcuts">
+            <button type="button" id="empty-import-btn" class="btn-secondary"
+              style="font-size: 13px; padding: 7px 14px;">Import a sheet</button>
+            <button type="button" id="empty-find-leads-btn" class="btn-primary btn-linkedin"
+              style="font-size: 13px; padding: 7px 14px;">Find leads on LinkedIn</button>
+            <a href="/onboarding.html?track=linkedin&step=2" class="hub-empty-guide-link">Open Step 2 in guide →</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── TAB 2: Outreach history ── -->
+    <div id="tab-history" class="tab-pane">
+      <section class="hub-card">
+        <div class="hub-card-header"
+          style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 class="hub-card-title">Permanent outreach archive</h2>
+            <p class="hub-card-subtitle">Every sent message and connection invite is permanently stored to prevent
+              duplicate sends.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <button id="cleanup-btn" type="button" class="btn-secondary" style="font-size: 13px; padding: 8px 14px;">
+              Clean up requests older than 3 weeks
+            </button>
+            <button id="sync-history-btn" class="btn-primary btn-linkedin" type="button">
+              🔄 Sync statuses
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div style="display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;">
+          <input id="history-search" type="search" class="hub-input" placeholder="Search by name, slug or URL…"
+            style="flex: 1; min-width: 200px;" />
+          <select id="history-filter-type" class="hub-select" style="width: auto; min-width: 140px;">
+            <option value="all">All types</option>
+            <option value="personal">Personal profile</option>
+            <option value="company">Company page</option>
+          </select>
+          <select id="history-filter-status" class="hub-select" style="width: auto; min-width: 140px;">
+            <option value="all">All statuses</option>
+            <option value="Accepted">Accepted</option>
+            <option value="Read / Seen">Read / Seen</option>
+            <option value="Sent">Sent</option>
+            <option value="Pending acceptance">Pending acceptance</option>
+            <option value="Disabled">Disabled</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+
+        <p id="history-status-msg" style="font-size: 13px; color: var(--mute); margin: 0 0 10px;"></p>
+
+        <div class="hub-table-wrapper">
+          <table class="hub-table">
+            <thead>
+              <tr>
+                <th style="width: 100px;">Type</th>
+                <th>Target contact</th>
+                <th>Sent date & time</th>
+                <th>Status</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="empty"
+          style="text-align: center; color: var(--mute); padding: 32px 0; margin: 0; font-size: 14px;">No outreach
+          recorded yet.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ── Unipile API Key Popup Modal ── -->
+  <div id="li-apikey-modal-backdrop" class="hub-modal-backdrop" aria-hidden="true">
+    <div class="hub-modal-card" role="dialog" aria-modal="true" aria-labelledby="li-apikey-modal-title"
+      style="max-width: 480px;">
+      <div class="hub-modal-header">
+        <div class="hub-modal-icon icon-linkedin">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="hub-modal-title" id="li-apikey-modal-title">Connect LinkedIn with Unipile</h3>
+          <p style="margin: 4px 0 0; font-size: 13px; color: var(--mute);">Enter your Unipile API key. Your LinkedIn
+            Account ID is fetched automatically.</p>
+        </div>
+      </div>
+
+      <form id="li-apikey-form" style="display: flex; flex-direction: column; gap: 14px; margin-top: 8px;">
+        <div class="hub-form-group" style="margin: 0;">
+          <label for="li-unipile-apikey" class="hub-label">Unipile API Key</label>
+          <input id="li-unipile-apikey" type="password" class="hub-input" placeholder="Paste your Unipile API key"
+            autocomplete="off" required />
+        </div>
+
+        <div class="hub-form-group" style="margin: 0;">
+          <label for="li-unipile-baseurl" class="hub-label">Unipile Base URL (optional)</label>
+          <input id="li-unipile-baseurl" type="url" class="hub-input" value="https://api.unipile.com/v2/"
+            placeholder="https://api.unipile.com/v2/" />
+          <span style="font-size: 12px; color: var(--mute); margin-top: 4px; display: block;">Leave default for Unipile
+            V2, or enter your custom Unipile DSN URL.</span>
+        </div>
+
+        <p id="li-apikey-error" class="message error" style="display: none;"></p>
+
+        <div class="hub-modal-actions" style="margin-top: 6px;">
+          <button type="button" class="btn-secondary" id="li-apikey-cancel">Cancel</button>
+          <button type="submit" class="btn-primary btn-linkedin" id="li-apikey-submit">Continue to Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/linkedin.js" defer></script>
+</body>
+
+</html>

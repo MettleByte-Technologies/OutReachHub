@@ -1,0 +1,20 @@
+/  /pages/landing.html  200
+/api/*  https://api-outreachhub.mettlebyte.com/api/:splat  200
+
+/home.html      /pages/home.html      200
+/index.html     /pages/index.html     200
+/linkedin.html  /pages/linkedin.html  200
+/tracking.html  /pages/tracking.html  200
+/leads.html     /pages/leads.html     200
+/landing.html   /pages/landing.html   200
+/login.html     /pages/login.html     200
+/forgot-password.html /pages/forgot-password.html 200
+/reset-password.html /pages/reset-password.html 200
+/terms.html     /pages/terms.html     200
+/privacy.html   /pages/privacy.html   200
+/onboarding.html /pages/onboarding.html 200
+/campaigns.html  /pages/campaigns.html  200
+/faq            /pages/landing.html     200
+/faq.html       /pages/landing.html     200
+
+/*      /pages/landing.html  200

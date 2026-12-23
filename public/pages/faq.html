@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <style>
+    /* ── Landing Nav ── */
+    .land-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(243, 245, 244, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    @media (prefers-color-scheme: dark) {
+      .land-nav { background: rgba(14, 21, 19, 0.85); }
+    }
+    .land-nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .land-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .land-nav-link {
+      padding: 7px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mute);
+      border-radius: var(--radius-md);
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .land-nav-link:hover { color: var(--ink); background: var(--surface); }
+    .land-nav-link-active {
+      color: var(--ink) !important;
+      background: var(--surface);
+      font-weight: 600;
+    }
+    .land-nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--ink);
+      color: var(--bg);
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.15s;
+      font-family: inherit;
+    }
+    .land-nav-cta:hover { opacity: 0.85; }
+
+    /* ── FAQ Page ── */
+
+    .faq-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .faq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--soft);
+      color: var(--brand);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .faq-updated {
+      font-size: 13px;
+      color: var(--mute);
+    }
+
+    /* ── Category Label ── */
+    .faq-category {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin: 36px 0 12px;
+    }
+
+    .faq-category:first-of-type {
+      margin-top: 0;
+    }
+
+    /* ── Accordion ── */
+    .faq-item {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .faq-item.open {
+      border-color: var(--brand);
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: transparent;
+      border: none;
+      font-family: var(--font-heading);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    .faq-question:hover {
+      background-color: var(--bg);
+    }
+
+    .faq-chevron {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background-color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mute);
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background-color 0.15s, color 0.15s;
+    }
+
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+      background-color: var(--soft);
+      color: var(--brand);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.2s ease;
+      padding: 0 22px;
+    }
+
+    .faq-item.open .faq-answer {
+      max-height: 600px;
+      padding: 0 22px 20px;
+    }
+
+    .faq-answer p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--mute);
+      margin: 0 0 10px;
+    }
+
+    .faq-answer p:last-child { margin-bottom: 0; }
+
+    .faq-answer ul {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+
+    .faq-answer ul li {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--mute);
+      margin-bottom: 4px;
+    }
+
+    .faq-answer ol {
+      padding-left: 20px;
+      margin: 6px 0 10px;
+    }
+
+    .faq-answer ol li {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--mute);
+      margin-bottom: 8px;
+    }
+
+    .faq-answer ol li strong {
+      color: var(--ink);
+    }
+
+    .faq-answer a {
+      color: var(--brand);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .faq-answer code {
+      background-color: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 13px;
+      color: var(--ink);
+      font-family: monospace;
+    }
+
+    /* ── Contact Box ── */
+    .faq-contact-box {
+      background-color: var(--soft);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-top: 40px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .faq-contact-icon {
+      width: 42px;
+      height: 42px;
+      background-color: var(--surface);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    .faq-contact-title {
+      font-family: var(--font-heading);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+
+    .faq-contact-text {
+      font-size: 14px;
+      color: var(--mute);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .faq-contact-text a {
+      color: var(--brand);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Navbar ── -->
+  <header class="land-nav">
+    <div class="land-nav-inner">
+      <a href="/" class="hub-brand">
+        <img src="/images/logo-full-dark.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text-dark.png" alt="Outreach Hub" style="height:30px;object-fit:contain;" />
+      </a>
+      <nav class="land-nav-links">
+        <a href="/#features" class="land-nav-link">Features</a>
+        <a href="/#how-it-works" class="land-nav-link">How it works</a>
+        <a href="/faq.html" class="land-nav-link land-nav-link-active">FAQ</a>
+        <a href="/terms.html" class="land-nav-link">Terms</a>
+        <a href="/privacy.html" class="land-nav-link">Privacy</a>
+      </nav>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a href="/login.html" class="land-nav-cta">
+          Log in
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="hub-page-container">
+    <div class="faq-body">
+
+      <!-- Page Header -->
+      <div class="hub-page-header">
+        <h1 class="hub-page-title">Frequently Asked Questions</h1>
+        <p class="hub-page-subtitle">Everything you need to know about Outreach Hub.</p>
+      </div>
+
+      <div class="faq-meta">
+        <span class="faq-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          12 questions answered
+        </span>
+        <span class="faq-updated">Last updated: November 2026</span>
+      </div>
+
+      <!-- ── FAQ items rendered dynamically from /api/faq ── -->
+      <div id="faq-container">
+        <div style="text-align:center; padding: 40px 0; color: var(--mute); font-size:14px;">Loading FAQs...</div>
+      </div>
+
+      <!-- Contact box -->
+      <div class="faq-contact-box">
+        <div class="faq-contact-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </div>
+        <div>
+          <p class="faq-contact-title">Still have questions?</p>
+          <p class="faq-contact-text">
+            Can't find what you're looking for? Reach out to us at <a href="mailto:contact@mettlebyte.com">contact@mettlebyte.com</a> and we'll get back to you.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer style="text-align: center; padding: 24px 20px; font-size: 13px; color: var(--mute); border-top: 1px solid var(--line); margin-top: 40px;">
+    © 2026 MettleByte Technologies ·
+    <a href="/terms.html" style="color: var(--brand); font-weight: 600;">Terms of Use</a>
+    &nbsp;·&nbsp;
+    <a href="/privacy.html" style="color: var(--brand); font-weight: 600;">Privacy Policy</a>
+    &nbsp;·&nbsp;
+    <a href="/faq.html" style="color: var(--brand); font-weight: 600;">FAQ</a>
+  </footer>
+
+  <script>
+    const chevronSVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+
+    function buildFaqItem(item) {
+      const div = document.createElement('div');
+      div.className = 'faq-item';
+      div.innerHTML = `
+        <button class="faq-question" aria-expanded="false">
+          ${item.question}
+          <span class="faq-chevron">${chevronSVG}</span>
+        </button>
+        <div class="faq-answer">
+          ${item.answer.startsWith('<') ? item.answer : `<p>${item.answer}</p>`}
+        </div>
+      `;
+      div.querySelector('.faq-question').addEventListener('click', () => {
+        const isOpen = div.classList.contains('open');
+        document.querySelectorAll('.faq-item.open').forEach(el => {
+          el.classList.remove('open');
+          el.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          div.classList.add('open');
+          div.querySelector('.faq-question').setAttribute('aria-expanded', 'true');
+        }
+      });
+      return div;
+    }
+
+    async function loadFaqs() {
+      const container = document.getElementById('faq-container');
+      try {
+        const res = await fetch('/api/faq');
+        if (!res.ok) throw new Error('Failed to fetch FAQs');
+        const { faqs } = await res.json();
+
+        container.innerHTML = '';
+
+        // Update badge count
+        const totalItems = faqs.reduce((sum, g) => sum + g.items.length, 0);
+        const badge = document.querySelector('.faq-badge');
+        if (badge) badge.innerHTML = badge.innerHTML.replace(/\d+ questions answered/, `${totalItems} questions answered`);
+
+        if (faqs.length === 0) {
+          container.innerHTML = '<p style="color:var(--mute);font-size:14px;">No FAQs available yet.</p>';
+          return;
+        }
+
+        faqs.forEach(group => {
+          const categoryLabel = document.createElement('div');
+          categoryLabel.className = 'faq-category';
+          categoryLabel.textContent = group.category;
+          container.appendChild(categoryLabel);
+
+          group.items.forEach(item => {
+            container.appendChild(buildFaqItem(item));
+          });
+        });
+
+      } catch (err) {
+        container.innerHTML = '<p style="color:var(--bad);font-size:14px;">Could not load FAQs. Please try again later.</p>';
+        console.error('FAQ load error:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFaqs);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campaigns · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+</head>
+<body>
+  <header class="hub-header">
+    <div class="hub-nav-inner">
+      <a href="/home.html" class="hub-brand">
+        <img src="/images/logo-full.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text.png" alt="Outreach Hub" style="height:28px;object-fit:contain;" />
+      </a>
+      <div class="hub-nav-right">
+        <nav class="hub-nav-links">
+          <a href="/home.html" class="hub-nav-item">Home</a>
+          <a href="/lead-finder" class="hub-nav-item"><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lead Finder</a>
+          <a href="/index.html" class="hub-nav-item">Send email</a>
+          <a href="/campaigns.html" class="hub-nav-item active-mail">Campaigns</a>
+          <a href="/linkedin.html" class="hub-nav-item">LinkedIn</a>
+          <a href="/leads.html" class="hub-nav-item">Lead Tracker</a>
+        </nav>
+        <div class="hub-profile-dropdown" id="hub-profile-dropdown">
+          <button type="button" class="hub-user-pill" id="hub-profile-trigger" aria-haspopup="true" aria-expanded="false">
+            <span id="nav-avatar" class="hub-avatar">J</span>
+            <span id="nav-user-name">Jigar Shah</span>
+            <svg class="hub-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="hub-profile-menu" id="hub-profile-menu">
+            <div class="hub-profile-menu-header">
+              <div id="menu-user-name" class="hub-profile-name">Jigar Shah</div>
+              <div id="menu-user-email" class="hub-profile-email">jigar.shah@mettlebyte.com</div>
+            </div>
+            <div class="hub-profile-menu-items">
+              <button type="button" class="hub-menu-item danger" id="logout-btn">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-page-container">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+      <div>
+        <h1 class="hub-page-title">Email Campaigns</h1>
+        <p class="hub-page-subtitle">Manage automated email sequences, monitor progress, and view campaign analytics.</p>
+      </div>
+    </div>
+
+    <div class="hub-tabs">
+      <a href="/index.html" class="hub-tab-btn" id="tab-compose-btn">Compose</a>
+      <a href="/tracking.html" class="hub-tab-btn" id="tab-tracking-btn">Email Tracking</a>
+      <button type="button" class="hub-tab-btn active tab-email" id="tab-campaigns-btn">Track Campaign</button>
+    </div>
+
+    <section class="hub-card">
+      <div class="hub-table-wrapper">
+        <table class="hub-table">
+          <thead>
+            <tr>
+              <th>Campaign Name</th>
+              <th>Type</th>
+              <th>Contacts</th>
+              <th>Sent</th>
+              <th>Scheduled</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th style="text-align:right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="campaigns-tbody"></tbody>
+        </table>
+      </div>
+      <p id="campaigns-empty" style="text-align:center; color:var(--mute); padding:32px 0; margin:0;">No campaigns yet. Create one from Send email.</p>
+    </section>
+  </main>
+
+  <!-- Campaign Details Modal -->
+  <div id="camp-details-backdrop" class="hub-modal-backdrop" aria-hidden="true">
+    <div class="hub-modal-card" role="dialog" aria-modal="true" style="max-width:720px; max-height:85vh; overflow-y:auto;">
+      <div class="hub-modal-header" style="display:flex; justify-content:space-between; align-items:flex-start; width:100%;">
+        <div>
+          <h3 class="hub-modal-title" id="camp-detail-title">Campaign Details</h3>
+          <p class="hub-modal-subtitle" id="camp-detail-sub" style="margin:4px 0 0;"></p>
+        </div>
+        <button type="button" class="hub-modal-close" id="camp-detail-close" aria-label="Close">×</button>
+      </div>
+      <div id="camp-detail-body" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/campaigns.js"></script>
+</body>
+</html>

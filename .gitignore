@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+
+# Local runtime data & credentials
+/data/*.json
+/data/*.json.*.tmp
+/data/latest-sheet*
+!/data/.gitkeep
+
+# Automatic database backups
+/backups/
+*.sql

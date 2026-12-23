@@ -1,0 +1,115 @@
+/* ── LinkedIn Outreach Specific Styles ── */
+
+.badge-auto {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge-auto.stopped { color: var(--mute); }
+.badge-auto.running { color: var(--brand); }
+.badge-auto.paused  { color: var(--warn); }
+
+/* ── Pill Badges ── */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.type-personal {
+  background-color: var(--li-soft);
+  color: var(--li);
+}
+
+.type-company {
+  background-color: var(--warn-soft);
+  color: var(--warn);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pending   { background-color: var(--warn-soft); color: var(--warn); }
+.status-sent      { background-color: var(--li-soft); color: var(--li); }
+.status-accepted  { background-color: var(--ok-soft); color: var(--ok); }
+.status-read      { background-color: var(--mail-soft); color: var(--mail); }
+.status-failed    { background-color: var(--bad-soft); color: var(--bad); }
+.status-disabled  { background-color: var(--bg); color: var(--mute); border: 1px solid var(--line); }
+
+.profile-link {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.profile-link:hover {
+  color: var(--li);
+  text-decoration: underline;
+}
+
+.error-detail {
+  color: var(--bad);
+  font-size: 13px;
+}
+
+/* ── Tab Switcher ── */
+.tab-pane {
+  display: none;
+}
+
+.tab-pane.active {
+  display: block;
+}
+
+.message {
+  font-size: 13px;
+  margin: 0;
+}
+
+.message.success { color: var(--ok); }
+.message.error   { color: var(--bad); }
+
+.cooldown {
+  font-size: 13px;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* ── Button Loading Spinner ── */
+.btn-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.spinner-inline {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  border-top-color: #ffffff;
+  animation: spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

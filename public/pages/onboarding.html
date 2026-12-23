@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onboarding · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <style>
+    body.onb-body {
+      background-color: #f6f8f7;
+      background-image: radial-gradient(#dbe2df 1px, transparent 1px);
+      background-size: 20px 20px;
+      min-height: 100vh;
+    }
+
+    .onb-shell {
+      max-width: 100%;
+      margin: 28px auto 64px;
+      padding: 0 20px;
+    }
+
+    /* ── Track Chooser View ── */
+    .onb-chooser-hero {
+      text-align: center;
+      max-width: 640px;
+      margin: 12px auto 34px;
+    }
+    .onb-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e6f4f1;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+    .onb-chooser-title {
+      font-family: var(--font-heading);
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 10px;
+      line-height: 1.18;
+    }
+    .onb-chooser-sub {
+      font-size: 15px;
+      color: var(--mute);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .onb-option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .onb-option-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 26px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .onb-option-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.08);
+    }
+    .onb-option-card.linkedin-opt:hover {
+      border-color: #0f766e;
+    }
+    .onb-option-card.email-opt:hover {
+      border-color: #0f766e;
+    }
+
+    .onb-opt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .onb-opt-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .onb-opt-icon.li {
+      background: #e2f2ef;
+      color: #0f766e;
+    }
+    .onb-opt-icon.mail {
+      background: #e2f2ef;
+      color: #0f766e;
+    }
+    .onb-opt-meta {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .onb-opt-meta.done {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .onb-opt-title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+    .onb-opt-desc {
+      font-size: 14px;
+      color: var(--mute);
+      margin: 0 0 18px;
+      line-height: 1.55;
+    }
+
+    .onb-opt-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .onb-opt-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #334155;
+    }
+    .onb-opt-bullet {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .linkedin-opt .onb-opt-bullet {
+      background: #e2f2ef;
+      color: #0f766e;
+    }
+    .email-opt .onb-opt-bullet {
+      background: #e2f2ef;
+      color: #0f766e;
+    }
+
+    .onb-start-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease;
+    }
+    .onb-start-btn:hover {
+      opacity: 0.92;
+    }
+    .onb-start-btn.li {
+      background: #0f766e;
+    }
+    .onb-start-btn.mail {
+      background: #0f766e;
+    }
+
+    .onb-chooser-footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13.5px;
+      color: var(--mute);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .onb-skip-btn {
+      background: transparent;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .onb-skip-btn:hover {
+      border-color: #64748b;
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    /* ── Workspace Top Bar & Switcher ── */
+    .onb-top-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .onb-top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .onb-back-btn {
+      background: #ffffff;
+      border: 1px solid #dce3e0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .onb-back-btn:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .onb-track-tabs {
+      display: inline-flex;
+      background: #e9eeec;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .onb-track-pill {
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mute);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .onb-track-pill.active-li {
+      background: #ffffff;
+      color: #0f766e;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .onb-track-pill.active-email {
+      background: #ffffff;
+      color: #0f766e;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ── Progress Bar ── */
+    .onb-progress-wrap {
+      max-width: 440px;
+      margin: 0 auto 26px;
+    }
+    .onb-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 8px;
+    }
+    .onb-progress-label {
+      color: var(--mute);
+      font-weight: 500;
+    }
+    .onb-progress-count {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .onb-progress-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .onb-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #0f766e;
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.2s ease;
+    }
+    #onb-workspace-view[data-track="email"] .onb-progress-fill {
+      background: #0f766e;
+    }
+
+    /* ── Two-Column Layout ── */
+    .onb-split {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .onb-steps-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ── Step Cards ── */
+    .onb-card {
+      background: #ffffff;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 18px 20px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .onb-card.active {
+      border-color: #0f766e;
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.08);
+    }
+    #onb-workspace-view[data-track="email"] .onb-card.active {
+      border-color: #0f766e;
+      box-shadow: 0 8px 24px rgba(109, 75, 216, 0.09);
+    }
+
+    .onb-card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+    }
+    .onb-head-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .onb-head-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .onb-step-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .onb-card.done .onb-step-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .onb-num-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: all 0.15s ease;
+    }
+    .onb-card.active .onb-num-badge {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    #onb-workspace-view[data-track="email"] .onb-card.active .onb-num-badge {
+      background: #0f766e;
+      color: #ffffff;
+    }
+    .onb-card.done .onb-num-badge {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .onb-card-title {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+    .onb-card-desc {
+      font-size: 13.5px;
+      color: var(--mute);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .onb-card-body {
+      display: none;
+      padding-left: 42px;
+      margin-top: 16px;
+    }
+    .onb-card.active .onb-card-body {
+      display: block;
+    }
+
+    /* ── Path Switcher inside Step 2 ── */
+    .onb-route-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .onb-route-btn {
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .onb-route-btn:hover {
+      border-color: #94a3b8;
+    }
+    .onb-route-btn.selected {
+      background: #f0fdfa;
+      border-color: #0f766e;
+    }
+    #onb-workspace-view[data-track="email"] .onb-route-btn.selected {
+      background: #e6f4f0;
+      border-color: #0f766e;
+    }
+    .onb-route-title {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .onb-route-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+
+    /* ── Sub-step Numbered List ── */
+    .onb-substeps {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .onb-substeps li {
+      position: relative;
+      display: block;
+      padding-left: 30px;
+      font-size: 13.5px;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .onb-substeps li code {
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .onb-sub-circle {
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #eef2f1;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── Card Actions ── */
+    .onb-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .onb-open-btn {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.15s ease;
+    }
+    #onb-workspace-view[data-track="email"] .onb-open-btn {
+      background: var(--brand);
+    }
+    .onb-open-btn:hover {
+      opacity: 0.92;
+    }
+    .onb-done-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .onb-done-btn:hover {
+      border-color: #64748b;
+      background: #f8fafc;
+    }
+    .onb-card.done .onb-done-btn {
+      display: none;
+    }
+
+    /* ── Right Column: Live Preview Card ── */
+    .onb-preview-card {
+      position: sticky;
+      top: 84px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 20px 22px 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .onb-preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .onb-preview-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .onb-preview-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #0f766e;
+    }
+    #onb-workspace-view[data-track="email"] .onb-preview-dot {
+      background: #0f766e;
+    }
+    .onb-preview-tag {
+      color: var(--mute);
+      font-size: 12px;
+    }
+
+    /* Preview Inner Elements */
+    .pv-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .pv-icon-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pv-teal-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f766e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pv-mail-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #0f766e;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pv-pill-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .pv-pill-status.connected {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .pv-pill-status.mail {
+      background: #e6f4f0;
+      color: #0f766e;
+    }
+    .pv-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .pv-input-mock {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #64748b;
+      background: #ffffff;
+      margin-bottom: 14px;
+    }
+    .pv-info-box {
+      background: #f4f6f5;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .pv-info-box strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .pv-info-box p {
+      font-size: 12px;
+      color: var(--mute);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .pv-primary-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: #0f766e;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+    .pv-primary-btn.mail-btn {
+      background: #0f766e;
+    }
+    .pv-primary-btn:hover {
+      opacity: 0.92;
+    }
+    #pv-content .pv-primary-btn,
+    #pv-content .pv-secondary-btn,
+    #pv-content .pv-header-row,
+    #pv-content .pv-foot-note,
+    #pv-content a[class*="btn"],
+    .onb-preview-bar,
+    .pv-shot-caption {
+      display: none !important;
+    }
+    .pv-dropzone {
+      border: 1.5px dashed #cbd5e1;
+      background: #f4f8f7;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .pv-dropzone.mail-drop {
+      background: #f7f5fe;
+      border-color: #c4b5fd;
+    }
+    .pv-dropzone-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 8px 0 3px;
+    }
+    .pv-dropzone-sub {
+      font-size: 12px;
+      color: var(--mute);
+      margin: 0;
+    }
+    .pv-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #eef2f6;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .pv-toolbar {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pv-toolbar span {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-weight: 600;
+    }
+    .pv-stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .pv-stat-box {
+      background: #f8fafc;
+      border: 1px solid #eef2f6;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .pv-stat-num {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .pv-stat-lbl {
+      font-size: 10.5px;
+      color: var(--mute);
+    }
+    .pv-foot-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--mute);
+      margin: 10px 0 0;
+    }
+
+    /* ── Screenshot Preview Frame & Lightbox ── */
+    .pv-shot-frame {
+      position: relative;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      cursor: zoom-in;
+    }
+    .pv-shot-img {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      image-rendering: -webkit-optimize-contrast;
+      background: #ffffff;
+      display: block;
+    }
+    .pv-shot-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      color: var(--mute);
+    }
+    .pv-shot-path {
+      font-family: monospace;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .onb-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .onb-lightbox.open {
+      display: flex;
+    }
+    .onb-lightbox-inner {
+      max-width: 960px;
+      width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .onb-lightbox-inner img {
+      width: 100%;
+      max-height: 78vh;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* ── Finish Payoff Banner ── */
+    .onb-complete-banner {
+      display: none;
+      margin-top: 20px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      border-radius: 16px;
+      padding: 22px 24px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #onb-workspace-view[data-track="email"] .onb-complete-banner {
+      background: #e6f4f0;
+      border-color: #c4b5fd;
+    }
+    .onb-complete-banner.visible {
+      display: flex;
+    }
+    .onb-payoff-cta {
+      font-size: 14px !important;
+      padding: 12px 22px !important;
+      border-radius: 999px !important;
+    }
+
+    @media (max-width: 900px) {
+      .onb-option-grid,
+      .onb-split {
+        grid-template-columns: 1fr;
+      }
+      .onb-preview-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body class="onb-body">
+  <header class="hub-header">
+    <div class="hub-nav-inner">
+      <a href="/home.html" class="hub-brand">
+        <img src="/images/logo-full.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text.png" alt="Outreach Hub" style="height:28px;object-fit:contain;" />
+      </a>
+
+      <div class="hub-nav-right">
+        <nav class="hub-nav-links">
+          <a href="/home.html" class="hub-nav-item">Home</a>
+          <a href="/lead-finder" class="hub-nav-item"><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lead Finder</a>
+          <a href="/index.html" class="hub-nav-item">Send email</a>
+          <a href="/linkedin.html" class="hub-nav-item">LinkedIn</a>
+          <a href="/leads.html" class="hub-nav-item">Lead Tracker</a>
+        </nav>
+
+        <div class="hub-profile-dropdown" id="hub-profile-dropdown">
+          <button type="button" class="hub-user-pill" id="hub-profile-trigger" aria-haspopup="true" aria-expanded="false">
+            <span id="nav-avatar" class="hub-avatar">J</span>
+            <span id="nav-user-name">Jigar Shah</span>
+            <svg class="hub-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="hub-profile-menu" id="hub-profile-menu">
+            <div class="hub-profile-menu-header">
+              <div class="hub-menu-name" id="menu-user-name">Jigar Shah</div>
+              <div class="hub-menu-email" id="menu-user-email">jigar.shah@mettlebyte.com</div>
+            </div>
+            <div class="hub-profile-menu-divider"></div>
+            <button id="nav-logout-btn" type="button" class="hub-profile-menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="onb-shell">
+    <!-- ── View 1: Two-Option Onboarding Selector ── -->
+    <section id="onb-chooser-view">
+      <div class="onb-chooser-hero">
+        <span class="onb-eyebrow">Outreach Hub · Getting Started</span>
+        <h1 class="onb-chooser-title">Choose what you want to set up</h1>
+        <p class="onb-chooser-sub">
+          Pick either LinkedIn Automation or Email Sender to launch its interactive walkthrough. Real progress is detected automatically as you use the app.
+        </p>
+      </div>
+
+      <div class="onb-option-grid">
+        <!-- Option 1: LinkedIn Automation -->
+        <article class="onb-option-card linkedin-opt">
+          <div>
+            <div class="onb-opt-top">
+              <div class="onb-opt-icon li" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+              </div>
+              <span id="opt-badge-linkedin" class="onb-opt-meta">4 steps · ~5 mins</span>
+            </div>
+
+            <h2 class="onb-opt-title">LinkedIn Automation</h2>
+            <p class="onb-opt-desc">Connect your LinkedIn account via Unipile, collect or upload leads, run safe daily outreach queues, and track acceptance.</p>
+
+            <ul class="onb-opt-list">
+              <li><span class="onb-opt-bullet">1</span>Connect LinkedIn with your Unipile API key</li>
+              <li><span class="onb-opt-bullet">2</span>Import a CSV/XLSX sheet or find leads from LinkedIn search</li>
+              <li><span class="onb-opt-bullet">3</span>Send manually or start paced queue automation</li>
+              <li><span class="onb-opt-bullet">4</span>Track invites &amp; sync outreach history</li>
+            </ul>
+          </div>
+
+          <button type="button" id="choose-linkedin-btn" class="onb-start-btn li" data-choose-track="linkedin">
+            <span>Start LinkedIn Onboarding →</span>
+          </button>
+        </article>
+
+        <!-- Option 2: Email Sender -->
+        <article class="onb-option-card email-opt">
+          <div>
+            <div class="onb-opt-top">
+              <div class="onb-opt-icon mail" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              </div>
+              <span id="opt-badge-email" class="onb-opt-meta">6 steps · ~5 mins</span>
+            </div>
+
+            <h2 class="onb-opt-title">Email Sender</h2>
+            <p class="onb-opt-desc">Verify your domain and webhook in Resend, upload recipient lists, compose rich HTML emails, and monitor opens &amp; clicks.</p>
+
+            <ul class="onb-opt-list">
+              <li><span class="onb-opt-bullet">1</span>Add your Resend API key in Sender setup</li>
+              <li><span class="onb-opt-bullet">2</span>Verify your domain in Resend to send to any email</li>
+              <li><span class="onb-opt-bullet">3</span>Configure your Resend webhook for live tracking</li>
+              <li><span class="onb-opt-bullet">4</span>Load recipients, compose &amp; send, and track results</li>
+            </ul>
+          </div>
+
+          <button type="button" id="choose-email-btn" class="onb-start-btn mail" data-choose-track="email">
+            <span>Start Email Onboarding →</span>
+          </button>
+        </article>
+      </div>
+
+      <div class="onb-chooser-footer">
+        <button type="button" id="onb-skip-chooser-btn" class="onb-skip-btn" data-dismiss-onboarding>Skip for now</button>
+        <span>You can resume anytime from the top bar.</span>
+      </div>
+    </section>
+
+    <!-- ── View 2: Interactive Two-Column Onboarding Workspace ── -->
+    <section id="onb-workspace-view" data-track="linkedin" style="display: none;">
+      <div class="onb-top-controls">
+        <div class="onb-top-left">
+          <button type="button" id="onb-back-chooser-btn" class="onb-back-btn">
+            <span>← Choose another guide</span>
+          </button>
+          <button type="button" id="onb-skip-workspace-btn" class="onb-skip-btn" data-dismiss-onboarding>Skip for now</button>
+        </div>
+
+        <div class="onb-track-tabs" role="tablist" aria-label="Onboarding tracks">
+          <button type="button" id="switch-track-linkedin" class="onb-track-pill" data-choose-track="linkedin">LinkedIn Automation</button>
+          <button type="button" id="switch-track-email" class="onb-track-pill" data-choose-track="email">Email Sender</button>
+        </div>
+      </div>
+
+      <!-- Top Progress Header -->
+      <div class="onb-progress-wrap">
+        <div class="onb-progress-meta">
+          <span class="onb-progress-label">Your progress</span>
+          <span id="onb-progress-text" class="onb-progress-count">0 of 4 complete</span>
+        </div>
+        <div class="onb-progress-track">
+          <div id="onb-progress-fill" class="onb-progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Two-Column Interactive Onboarding -->
+      <div class="onb-split">
+        <!-- Left Column: Steps for Selected Track -->
+        <div class="onb-steps-col">
+          <!-- LINKEDIN AUTOMATION TRACK STEPS -->
+          <div id="track-steps-linkedin">
+            <!-- LinkedIn Step 1 -->
+            <article class="onb-card active" data-track-card="linkedin" data-step="1" data-step-key="connect">
+              <div class="onb-card-head" data-select-step="1">
+                <div class="onb-num-badge">1</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Connect your LinkedIn account</h2>
+                    <span class="onb-step-status-pill" data-status-pill="linkedin:connect">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Link LinkedIn through Unipile so Outreach Hub can send requests safely on your behalf.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Create a Unipile account (7-day free trial includes full API access for 1 LinkedIn trial connection; a paid plan is needed if a profile already used its trial or for multiple ongoing accounts).</li>
+                  <li><span class="onb-sub-circle">2</span>Copy your Unipile API key from your Unipile dashboard.</li>
+                  <li><span class="onb-sub-circle">3</span>Click <strong>Connect LinkedIn</strong> in Outreach Hub and enter your API key.</li>
+                  <li><span class="onb-sub-circle">4</span>Complete the login wizard; Outreach Hub fetches your Account ID automatically.</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=1&onb_label=Connect%20your%20LinkedIn%20account" class="onb-open-btn">Open Connection setup →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="1" data-step-key="connect">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- LinkedIn Step 2 -->
+            <article class="onb-card" data-track-card="linkedin" data-step="2" data-step-key="leads" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="2">
+                <div class="onb-num-badge">2</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Add your leads</h2>
+                    <span class="onb-step-status-pill" data-status-pill="linkedin:leads">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Pick the route that fits: upload a sheet you already have, or collect new profiles from LinkedIn.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <div class="onb-route-grid">
+                  <button type="button" id="route-btn-sheet" class="onb-route-btn selected" data-route="sheet">
+                    <span class="onb-route-title">I already have leads</span>
+                    <span class="onb-route-sub">Upload a CSV or XLSX sheet</span>
+                  </button>
+                  <button type="button" id="route-btn-search" class="onb-route-btn" data-route="search">
+                    <span class="onb-route-title">I need to find leads</span>
+                    <span class="onb-route-sub">Collect them from LinkedIn search</span>
+                  </button>
+                </div>
+
+                <ol id="step2-list-sheet" class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Prepare a CSV or XLSX lead sheet</li>
+                  <li><span class="onb-sub-circle">2</span>Click the upload area and select your file</li>
+                  <li><span class="onb-sub-circle">3</span>Write your message in the Direct Message field</li>
+                  <li><span class="onb-sub-circle">4</span>Click Import Profiles; leads land in the Active Queue</li>
+                </ol>
+
+                <ol id="step2-list-search" class="onb-substeps" style="display: none;">
+                  <li><span class="onb-sub-circle">1</span>Open LinkedIn and search for People, Posts, Companies, or Jobs</li>
+                  <li><span class="onb-sub-circle">2</span>Copy the LinkedIn search URL and paste it in Get lead from LinkedIn</li>
+                  <li><span class="onb-sub-circle">3</span>Select search type &amp; max leads, then click Find leads</li>
+                  <li><span class="onb-sub-circle">4</span>Review discovered leads and click Add selected to queue</li>
+                </ol>
+
+                <div class="onb-card-actions">
+                  <a id="step2-open-tab" href="/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=2&onb_label=Import%20your%20leads" class="onb-open-btn">Open Queue and automation →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="2" data-step-key="leads">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- LinkedIn Step 3 -->
+            <article class="onb-card" data-track-card="linkedin" data-step="3" data-step-key="send" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="3">
+                <div class="onb-num-badge">3</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Run your queue</h2>
+                    <span class="onb-step-status-pill" data-status-pill="linkedin:send">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Review leads in the Active Queue, then send requests one by one or let automation handle them.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Open the <strong>Queue and automation</strong> tab and review your pending leads.</li>
+                  <li><span class="onb-sub-circle">2</span><strong>One-by-one manual send:</strong> Each manual <strong>Send request</strong> waits a <strong>5-minute</strong> cooldown before the next request can be sent.</li>
+                  <li><span class="onb-sub-circle">3</span><strong>Automated queue:</strong> Sends automatically with <strong>6–12 min</strong> delays (9:00 AM – 7:00 PM) and a safe app cap of <strong>15 requests/day</strong>.</li>
+                  <li><span class="onb-sub-circle">4</span><strong>Unipile &amp; LinkedIn limits:</strong> Unipile Free Trial &amp; Paid plans both give full API access (no artificial Unipile daily cap), while LinkedIn itself allows ~<strong>15/day</strong> safely on free LinkedIn (~100–150/wk without notes) vs. up to <strong>80–100/day</strong> (~200/wk) on Paid / Sales Navigator.</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=3&onb_label=Run%20your%20queue" class="onb-open-btn">Open Queue and automation →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="3" data-step-key="send">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- LinkedIn Step 4 -->
+            <article class="onb-card" data-track-card="linkedin" data-step="4" data-step-key="history" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="4">
+                <div class="onb-num-badge">4</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Track your outreach</h2>
+                    <span class="onb-step-status-pill" data-status-pill="linkedin:history">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">See every request and message you have sent, and refresh statuses whenever you like.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Open the Outreach history tab</li>
+                  <li><span class="onb-sub-circle">2</span>View all previously sent connection requests and messages</li>
+                  <li><span class="onb-sub-circle">3</span>Search by name, URL, or slug and filter by type &amp; status</li>
+                  <li><span class="onb-sub-circle">4</span>Click Sync statuses to refresh accepted invites and read receipts</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/linkedin.html?tab=tab-history&onb_guide=linkedin&onb_step=4&onb_label=Track%20your%20outreach" class="onb-open-btn">Open Outreach history →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="4" data-step-key="history">Mark done</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- EMAIL SENDER TRACK STEPS -->
+          <div id="track-steps-email" style="display: none;">
+            <!-- Email Step 1 -->
+            <article class="onb-card active" data-track-card="email" data-step="1" data-step-key="sender">
+              <div class="onb-card-head" data-select-step="1">
+                <div class="onb-num-badge">1</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Configure your Resend API key</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:sender">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Add your Resend API key and display details so Outreach Hub can dispatch your campaigns.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Create a Resend account and generate an API key (re_...)</li>
+                  <li><span class="onb-sub-circle">2</span>Paste your Resend API key in the Sender card (never stored server-side)</li>
+                  <li><span class="onb-sub-circle">3</span>Enter your From email (use onboarding@resend.dev only for self-testing)</li>
+                  <li><span class="onb-sub-circle">4</span>Add your Display name so recipients recognize your brand</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/index.html?onb_guide=email&onb_step=1&onb_total=6&onb_label=Configure%20your%20Resend%20API%20key#sec-sender" class="onb-open-btn">Open Sender Setup →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="1" data-step-key="sender">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Email Step 2: Domain Verification -->
+            <article class="onb-card" data-track-card="email" data-step="2" data-step-key="domain" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="2">
+                <div class="onb-num-badge">2</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Verify your domain in Resend</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:domain">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Resend requires a verified domain before allowing emails to external recipient addresses.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Go to <strong>Resend Dashboard → Domains</strong> and click <strong>Add Domain</strong>.</li>
+                  <li><span class="onb-sub-circle">2</span>Copy the <strong>DKIM</strong> and <strong>SPF</strong> DNS records generated by Resend.</li>
+                  <li><span class="onb-sub-circle">3</span>Add those DNS records in your domain provider (Cloudflare, GoDaddy, Namecheap) and verify.</li>
+                  <li><span class="onb-sub-circle">4</span>Once Verified, use an address on that domain (e.g. <code>you@yourdomain.com</code>) as your From email.</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/index.html?onb_guide=email&onb_step=2&onb_total=6&onb_label=Enter%20verified%20From%20email#sec-sender" class="onb-open-btn">Set verified From email →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="2" data-step-key="domain">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Email Step 3: Webhook Setup -->
+            <article class="onb-card" data-track-card="email" data-step="3" data-step-key="webhook" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="3">
+                <div class="onb-num-badge">3</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Set up Resend webhook for tracking</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:webhook">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Connect Resend webhooks to Outreach Hub so Delivered, Opened, Clicked, and Complained events sync live.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Open <strong>Resend Dashboard → Webhooks</strong> in your Resend account and click <strong>Add Webhook</strong>.</li>
+                  <li><span class="onb-sub-circle">2</span>Set the Endpoint URL to your deployed HTTPS URL: <code id="onb-webhook-url-inline">/api/webhook</code> (no ngrok is needed once deployed).</li>
+                  <li><span class="onb-sub-circle">3</span>Enable events: <strong>email.sent</strong>, <strong>email.delivered</strong>, <strong>email.opened</strong>, <strong>email.clicked</strong>, and <strong>email.complained</strong>.</li>
+                  <li><span class="onb-sub-circle">4</span>Save the webhook so Resend sends tracking events automatically (use <code>ngrok http 3000</code> only when testing on localhost).</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/tracking.html?onb_guide=email&onb_step=3&onb_total=6&onb_label=Verify%20Resend%20webhook%20tracking" class="onb-open-btn">Open Tracking dashboard →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="3" data-step-key="webhook">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Email Step 4 -->
+            <article class="onb-card" data-track-card="email" data-step="4" data-step-key="recipients" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="4">
+                <div class="onb-num-badge">4</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Load your recipients</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:recipients">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Upload an Excel/CSV contact sheet or paste recipient email addresses directly.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <div class="onb-route-grid">
+                  <button type="button" id="email-route-btn-sheet" class="onb-route-btn selected" data-email-route="sheet">
+                    <span class="onb-route-title">Upload spreadsheet</span>
+                    <span class="onb-route-sub">Excel (.xlsx, .xls) or CSV</span>
+                  </button>
+                  <button type="button" id="email-route-btn-manual" class="onb-route-btn" data-email-route="manual">
+                    <span class="onb-route-title">Manual entry</span>
+                    <span class="onb-route-sub">Paste addresses one per line</span>
+                  </button>
+                </div>
+
+                <ol id="email-step2-list-sheet" class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Prepare a CSV or Excel sheet containing recipient email addresses</li>
+                  <li><span class="onb-sub-circle">2</span>Drag &amp; drop or pick the file in the Upload file dropzone</li>
+                  <li><span class="onb-sub-circle">3</span>Review the extracted email tags parsed automatically</li>
+                  <li><span class="onb-sub-circle">4</span>Verify your loaded recipient count in the summary bar</li>
+                </ol>
+
+                <ol id="email-step2-list-manual" class="onb-substeps" style="display: none;">
+                  <li><span class="onb-sub-circle">1</span>Click the Manual entry sub-tab under Recipients</li>
+                  <li><span class="onb-sub-circle">2</span>Paste email addresses one per line or comma-separated</li>
+                  <li><span class="onb-sub-circle">3</span>Click Add to list to validate and queue addresses</li>
+                  <li><span class="onb-sub-circle">4</span>Check total recipients loaded before composing</li>
+                </ol>
+
+                <div class="onb-card-actions">
+                  <a id="email-step2-open-tab" href="/index.html?onb_guide=email&onb_step=4&onb_total=6&onb_label=Load%20your%20recipients#sec-recipients" class="onb-open-btn">Open Recipients →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="4" data-step-key="recipients">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Email Step 5 -->
+            <article class="onb-card" data-track-card="email" data-step="5" data-step-key="compose" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="5">
+                <div class="onb-num-badge">5</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Compose &amp; send emails</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:compose">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Write your subject and formatted body, toggle HTML source if needed, and launch your send.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Enter a clear Subject line in the Message card</li>
+                  <li><span class="onb-sub-circle">2</span>Style your email using Bold, Italic, Lists, Links, or &lt;/&gt; HTML mode</li>
+                  <li><span class="onb-sub-circle">3</span>Click Send emails to dispatch your bulk campaign via Resend</li>
+                  <li><span class="onb-sub-circle">4</span>Inspect live delivery confirmation in the Send results table</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/index.html?onb_guide=email&onb_step=5&onb_total=6&onb_label=Compose%20%26%20send%20emails#sec-content" class="onb-open-btn">Open Compose →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="5" data-step-key="compose">Mark done</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Email Step 6 -->
+            <article class="onb-card" data-track-card="email" data-step="6" data-step-key="tracking" style="margin-top:14px;">
+              <div class="onb-card-head" data-select-step="6">
+                <div class="onb-num-badge">6</div>
+                <div class="onb-head-main">
+                  <div class="onb-head-title-row">
+                    <h2 class="onb-card-title">Track opens, clicks &amp; delivery</h2>
+                    <span class="onb-step-status-pill" data-status-pill="email:tracking">✓ Done</span>
+                  </div>
+                  <p class="onb-card-desc">Monitor real-time campaign stats, filter sent emails, and inspect engagement webhook events.</p>
+                </div>
+              </div>
+              <div class="onb-card-body">
+                <ol class="onb-substeps">
+                  <li><span class="onb-sub-circle">1</span>Switch to the Tracking tab inside Send email</li>
+                  <li><span class="onb-sub-circle">2</span>Review Total sent, Delivered, Opened, Clicked, and Complained metrics</li>
+                  <li><span class="onb-sub-circle">3</span>Filter by status or inspect individual recipient event timelines</li>
+                  <li><span class="onb-sub-circle">4</span>Click Refresh anytime to load new webhook tracking updates</li>
+                </ol>
+                <div class="onb-card-actions">
+                  <a href="/tracking.html?onb_guide=email&onb_step=6&onb_total=6&onb_label=Track%20opens%2C%20clicks%20%26%20delivery" class="onb-open-btn">Open Tracking →</a>
+                  <button type="button" class="onb-done-btn" data-mark-done="6" data-step-key="tracking">Mark done</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Finish Payoff Banner ("You're all set") -->
+          <div id="onb-complete-banner" class="onb-complete-banner">
+            <div>
+              <strong id="onb-complete-title" style="display:block; font-size:17px; color:#065f46; margin-bottom:2px;">You're all set!</strong>
+              <span id="onb-complete-sub" style="font-size:13px; color:#047857;">All 4 steps are complete. Jump right into your workspace.</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button type="button" id="onb-reset-btn" class="btn-secondary" style="font-size:12px; padding:6px 12px;">Reset</button>
+              <a id="onb-finish-cta" href="/linkedin.html" class="btn-primary btn-linkedin onb-payoff-cta" style="text-decoration:none;">Go to LinkedIn Workspace →</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Preview Card -->
+        <aside class="onb-preview-card" aria-live="polite">
+          <div class="onb-preview-bar">
+            <span class="onb-preview-tab">
+              <span class="onb-preview-dot"></span>
+              <span id="pv-tab-name">Connection setup</span>
+            </span>
+            <span class="onb-preview-tag">App screenshot</span>
+          </div>
+
+          <div id="pv-content"></div>
+        </aside>
+      </div>
+    </section>
+
+    <div id="onb-shot-lightbox" class="onb-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot zoom">
+      <div class="onb-lightbox-inner">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 4px;">
+          <strong id="onb-lightbox-title" style="font-size:13.5px; color:var(--ink);">Preview</strong>
+          <button type="button" id="onb-lightbox-close" class="btn-secondary" style="padding:4px 10px; font-size:12px;">Close ✕</button>
+        </div>
+        <img id="onb-lightbox-img" src="" alt="Expanded app screenshot" />
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/shared.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const chooserView = document.getElementById('onb-chooser-view');
+      const workspaceView = document.getElementById('onb-workspace-view');
+      const trackLinkedinContainer = document.getElementById('track-steps-linkedin');
+      const trackEmailContainer = document.getElementById('track-steps-email');
+
+      const progressText = document.getElementById('onb-progress-text');
+      const progressFill = document.getElementById('onb-progress-fill');
+      const pvTabName = document.getElementById('pv-tab-name');
+      const pvContent = document.getElementById('pv-content');
+      const completeBanner = document.getElementById('onb-complete-banner');
+      const completeTitle = document.getElementById('onb-complete-title');
+      const completeSub = document.getElementById('onb-complete-sub');
+      const finishCta = document.getElementById('onb-finish-cta');
+
+      const switchLinkedinBtn = document.getElementById('switch-track-linkedin');
+      const switchEmailBtn = document.getElementById('switch-track-email');
+
+      const STEP_KEYS = {
+        linkedin: ['connect', 'leads', 'send', 'history'],
+        email: ['sender', 'domain', 'webhook', 'recipients', 'compose', 'tracking'],
+      };
+
+      let activeTrack = null; // null (chooser) | 'linkedin' | 'email'
+      let activeStep = 1;
+      let linkedinStep2Route = 'sheet'; // 'sheet' | 'search'
+      let emailStep2Route = 'sheet';    // 'sheet' | 'manual'
+      let isAuthedUser = false;
+
+      const guideState = {
+        linkedin: {
+          steps: { connect: false, leads: false, send: false, history: false },
+          autoSteps: { connect: false, leads: false, send: false, history: false },
+          activeStep: 1,
+          completedCount: 0,
+        },
+        email: {
+          steps: { sender: false, domain: false, webhook: false, recipients: false, compose: false, tracking: false },
+          autoSteps: { sender: false, domain: false, webhook: false, recipients: false, compose: false, tracking: false },
+          activeStep: 1,
+          completedCount: 0,
+        },
+      };
+
+      const webhookEndpointUrl = `${window.location.origin}/api/webhook`;
+      const inlineWebhookEl = document.getElementById('onb-webhook-url-inline');
+      if (inlineWebhookEl) {
+        inlineWebhookEl.textContent = webhookEndpointUrl;
+      }
+
+      function getUserIdSuffix() {
+        const user = window.Auth && window.Auth.getUser ? window.Auth.getUser() : null;
+        return user && user.id ? user.id : 'guest';
+      }
+
+      function getGuestStorageKey(track) {
+        return `outreach_onboarding_steps_${track}_${getUserIdSuffix()}`;
+      }
+
+      function computeFirstIncomplete(track) {
+        const order = STEP_KEYS[track];
+        const steps = guideState[track].steps;
+        for (let i = 0; i < order.length; i++) {
+          if (!steps[order[i]]) return i + 1;
+        }
+        return 1;
+      }
+
+      function recomputeCounts(track) {
+        const order = STEP_KEYS[track];
+        const steps = guideState[track].steps;
+        guideState[track].completedCount = order.filter(k => Boolean(steps[k])).length;
+        guideState[track].activeStep = computeFirstIncomplete(track);
+      }
+
+      function loadGuestFallback() {
+        ['linkedin', 'email'].forEach(track => {
+          const order = STEP_KEYS[track];
+          try {
+            const raw = localStorage.getItem(getGuestStorageKey(track));
+            if (raw) {
+              const arr = JSON.parse(raw);
+              if (Array.isArray(arr)) {
+                arr.forEach(num => {
+                  const key = order[Number(num) - 1];
+                  if (key) guideState[track].steps[key] = true;
+                });
+              }
+            }
+          } catch {}
+          recomputeCounts(track);
+        });
+      }
+
+      function saveGuestFallback(track) {
+        const order = STEP_KEYS[track];
+        const doneNums = [];
+        order.forEach((k, idx) => {
+          if (guideState[track].steps[k]) doneNums.push(idx + 1);
+        });
+        try {
+          localStorage.setItem(getGuestStorageKey(track), JSON.stringify(doneNums));
+        } catch {}
+      }
+
+      function applyServerStatus(data) {
+        if (!data || !data.guides) return;
+        isAuthedUser = true;
+        ['linkedin', 'email'].forEach(track => {
+          const g = data.guides[track];
+          if (!g) return;
+          guideState[track].steps = { ...g.steps };
+          guideState[track].autoSteps = { ...(g.autoSteps || {}) };
+          guideState[track].completedCount = g.completedCount || 0;
+          guideState[track].activeStep = g.activeStep || computeFirstIncomplete(track);
+        });
+        if (window.HubOnboarding && data.nav) {
+          window.HubOnboarding.applyNavStatus(data.nav);
+        }
+      }
+
+      async function fetchServerStatus() {
+        try {
+          const token = window.Auth && window.Auth.getToken ? window.Auth.getToken() : '';
+          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+          const res = await fetch('/api/onboarding/status', { headers });
+          if (res.ok) {
+            const data = await res.json();
+            applyServerStatus(data);
+            return data;
+          }
+        } catch {}
+        return null;
+      }
+
+      async function markStepComplete(track, stepKey) {
+        guideState[track].steps[stepKey] = true;
+        recomputeCounts(track);
+        saveGuestFallback(track);
+
+        if (isAuthedUser) {
+          try {
+            const token = window.Auth && window.Auth.getToken ? window.Auth.getToken() : '';
+            const headers = {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            };
+            const res = await fetch('/api/onboarding/complete', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ guide: track, stepKey }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              applyServerStatus(data);
+            }
+          } catch {}
+        }
+      }
+
+      async function dismissOnboarding() {
+        try {
+          const token = window.Auth && window.Auth.getToken ? window.Auth.getToken() : '';
+          const headers = {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          };
+          await fetch('/api/onboarding/dismiss', { method: 'POST', headers });
+        } catch {}
+        window.location.href = '/home.html';
+      }
+
+      async function resetTrackProgress(track) {
+        STEP_KEYS[track].forEach(k => {
+          guideState[track].steps[k] = Boolean(guideState[track].autoSteps[k]);
+        });
+        recomputeCounts(track);
+        try {
+          localStorage.removeItem(getGuestStorageKey(track));
+        } catch {}
+
+        if (isAuthedUser) {
+          try {
+            const token = window.Auth && window.Auth.getToken ? window.Auth.getToken() : '';
+            const headers = {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            };
+            const res = await fetch('/api/onboarding/reset', {
+              method: 'POST',
+              headers,
+              body: JSON.stringify({ guide: track }),
+            });
+            if (res.ok) {
+              const data = await res.json();
+              applyServerStatus(data);
+            }
+          } catch {}
+        }
+      }
+
+      function updateChooserBadges() {
+        const liCount = guideState.linkedin.completedCount;
+        const emailCount = guideState.email.completedCount;
+
+        const liBadge = document.getElementById('opt-badge-linkedin');
+        const liBtn = document.getElementById('choose-linkedin-btn');
+        if (liBadge) {
+          if (liCount >= 4) {
+            liBadge.textContent = '✓ 4 of 4 complete';
+            liBadge.classList.add('done');
+          } else if (liCount > 0) {
+            liBadge.textContent = `${liCount} of 4 complete`;
+            liBadge.classList.remove('done');
+          } else {
+            liBadge.textContent = '4 steps · ~5 mins';
+            liBadge.classList.remove('done');
+          }
+        }
+        if (liBtn) {
+          liBtn.innerHTML = `<span>${liCount > 0 && liCount < 4 ? 'Resume LinkedIn Onboarding' : (liCount >= 4 ? 'Review LinkedIn Guide' : 'Start LinkedIn Onboarding')} →</span>`;
+        }
+
+        const emailBadge = document.getElementById('opt-badge-email');
+        const emailBtn = document.getElementById('choose-email-btn');
+        const emailTotal = STEP_KEYS.email.length;
+        if (emailBadge) {
+          if (emailCount >= emailTotal) {
+            emailBadge.textContent = `✓ ${emailTotal} of ${emailTotal} complete`;
+            emailBadge.classList.add('done');
+          } else if (emailCount > 0) {
+            emailBadge.textContent = `${emailCount} of ${emailTotal} complete`;
+            emailBadge.classList.remove('done');
+          } else {
+            emailBadge.textContent = `${emailTotal} steps · ~5 mins`;
+            emailBadge.classList.remove('done');
+          }
+        }
+        if (emailBtn) {
+          emailBtn.innerHTML = `<span>${emailCount > 0 && emailCount < emailTotal ? 'Resume Email Onboarding' : (emailCount >= emailTotal ? 'Review Email Guide' : 'Start Email Onboarding')} →</span>`;
+        }
+      }
+
+      function renderScreenshotCard({
+        tabName,
+        imageUrl,
+        altText,
+        images = null,
+        captionTitle,
+        ctaHref,
+        ctaText,
+        isEmail = false,
+        extraHtml = '',
+        footNote = '',
+        afterRender = null,
+      }) {
+        pvTabName.textContent = tabName;
+        const shotList = Array.isArray(images) && images.length
+          ? images
+          : [{ url: imageUrl, alt: altText, label: imageUrl }];
+
+        const shotsHtml = shotList.map((shot, idx) => `
+          <div class="pv-shot-frame" data-shot-idx="${idx}" title="Click to zoom screenshot">
+            <img class="pv-shot-img" src="${shot.url}" alt="${shot.alt}" />
+          </div>
+        `).join('');
+
+        pvContent.innerHTML = shotsHtml;
+
+        const lightbox = document.getElementById('onb-shot-lightbox');
+        const lbImg = document.getElementById('onb-lightbox-img');
+        const lbTitle = document.getElementById('onb-lightbox-title');
+        pvContent.querySelectorAll('.pv-shot-frame[data-shot-idx]').forEach(frame => {
+          frame.addEventListener('click', () => {
+            const shot = shotList[Number(frame.dataset.shotIdx)];
+            if (!shot || !lightbox || !lbImg) return;
+            lbImg.src = shot.url;
+            lbImg.alt = shot.alt || tabName;
+            if (lbTitle) lbTitle.textContent = `${tabName}${shotList.length > 1 ? ' · ' + shot.alt : ''}`;
+            lightbox.classList.add('open');
+          });
+        });
+        if (typeof afterRender === 'function') afterRender();
+      }
+
+      const lbClose = document.getElementById('onb-lightbox-close');
+      const lbBackdrop = document.getElementById('onb-shot-lightbox');
+      if (lbClose && lbBackdrop) {
+        lbClose.addEventListener('click', () => lbBackdrop.classList.remove('open'));
+        lbBackdrop.addEventListener('click', e => {
+          if (e.target === lbBackdrop) lbBackdrop.classList.remove('open');
+        });
+      }
+
+      function renderPreview() {
+        if (activeTrack === 'linkedin') {
+          if (activeStep === 1) {
+            return renderScreenshotCard({
+              tabName: 'Connection setup',
+              images: [
+                {
+                  url: '/images/onboarding/linkedin-step1-connect.png',
+                  alt: 'Click Connect LinkedIn button screen',
+                  label: '1. Click Connect LinkedIn · /images/onboarding/linkedin-step1-connect.png',
+                },
+                {
+                  url: '/images/onboarding/linkedin-step1-apikey.png',
+                  alt: 'Paste Unipile API Key popup modal',
+                  label: '2. Paste Unipile API Key · /images/onboarding/linkedin-step1-apikey.png',
+                },
+              ],
+              captionTitle: 'Connect LinkedIn via Unipile',
+              extraHtml: `
+                <div class="pv-info-box" style="margin-bottom:12px;">
+                  <strong>Unipile Free Trial vs. Paid Plan</strong>
+                  <p>7-day free trial includes full API access (1 trial connection per LinkedIn profile). Paid plans remove trial blocks.</p>
+                </div>
+              `,
+              ctaHref: '/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=1&onb_label=Connect%20your%20LinkedIn%20account',
+              ctaText: 'Open Connection Setup →',
+            });
+          }
+          if (activeStep === 2 && linkedinStep2Route === 'sheet') {
+            return renderScreenshotCard({
+              tabName: 'Queue and automation',
+              imageUrl: '/images/onboarding/linkedin-step2-sheet.png',
+              altText: 'Import LinkedIn CSV or XLSX lead sheet screenshot',
+              captionTitle: 'Upload CSV or XLSX lead sheet',
+              ctaHref: '/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=2&onb_label=Import%20your%20leads',
+              ctaText: 'Go to Import Sheet →',
+              footNote: 'Imported leads appear in your Active Queue.',
+            });
+          }
+          if (activeStep === 2 && linkedinStep2Route === 'search') {
+            return renderScreenshotCard({
+              tabName: 'Get lead from LinkedIn',
+              images: [
+                {
+                  url: '/images/onboarding/linkedin-step2-search-url.jpg',
+                  alt: 'Copy search URL from LinkedIn',
+                  label: '1. Copy LinkedIn Search URL · /images/onboarding/linkedin-step2-search-url.jpg',
+                },
+                {
+                  url: '/images/onboarding/linkedin-step2-search.png',
+                  alt: 'Paste URL in Get lead from LinkedIn tab',
+                  label: '2. Paste URL & Find Leads · /images/onboarding/linkedin-step2-search.png',
+                },
+              ],
+              captionTitle: 'Collect leads from LinkedIn search URL',
+              ctaHref: '/lead-finder?tab=tab-linkedin&onb_guide=linkedin&onb_step=2&onb_label=Find%20leads%20on%20LinkedIn',
+              ctaText: 'Open LinkedIn Lead Search →',
+              footNote: 'Select leads and click Add selected to queue.',
+            });
+          }
+          if (activeStep === 3) {
+            return renderScreenshotCard({
+              tabName: 'Queue and automation',
+              imageUrl: '/images/onboarding/linkedin-step3-queue.jpg',
+              altText: 'LinkedIn Active Queue and Automation controls screenshot',
+              captionTitle: 'Manual (5 min gap) or Automated (6–12 min, 15/day)',
+              extraHtml: `
+                <div class="pv-info-box" style="margin-bottom:12px;">
+                  <strong>Free vs. Paid Request Limits</strong>
+                  <p><strong>Unipile Free Trial &amp; Paid:</strong> Full API access. <strong>LinkedIn Free:</strong> ~15/day safe cap. <strong>LinkedIn Paid / Sales Nav:</strong> Up to 80–100/day (~200/week), safely paced by Outreach Hub.</p>
+                </div>
+              `,
+              ctaHref: '/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=3&onb_label=Run%20your%20queue',
+              ctaText: 'Open Active Queue →',
+            });
+          }
+          return renderScreenshotCard({
+            tabName: 'Outreach history',
+            imageUrl: '/images/onboarding/linkedin-step4-history.jpg',
+            altText: 'LinkedIn Outreach history table screenshot',
+            captionTitle: 'Permanent history & acceptance sync',
+            ctaHref: '/linkedin.html?tab=tab-history&onb_guide=linkedin&onb_step=4&onb_label=Track%20your%20outreach',
+            ctaText: 'Open Outreach History →',
+          });
+        }
+
+        // Email Sender Static HTML Mockup Previews
+        if (activeStep === 1) {
+          pvTabName.textContent = 'Send email · Sender';
+          pvContent.innerHTML = `
+            <div class="pv-header-row">
+              <div class="pv-icon-title">
+                <div class="pv-mail-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div>
+                  <div style="font-weight:700; font-size:14.5px; color:var(--ink);">Sender</div>
+                  <div style="font-size:12px; color:var(--mute);">Bulk email through Resend</div>
+                </div>
+              </div>
+              <span class="pv-pill-status mail">Resend API</span>
+            </div>
+
+            <img src="/images/onboarding/email-step1.png" alt="Send email Sender setup" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <div class="pv-info-box">
+              <strong>Security note</strong>
+              <p>Your Resend API key is used only when dispatching emails and is never stored on disk or in your database.</p>
+            </div>
+
+            <a href="/index.html?onb_guide=email&onb_step=1&onb_total=6&onb_label=Configure%20your%20Resend%20API%20key#sec-sender" class="pv-primary-btn mail-btn">Open Sender Setup →</a>
+          `;
+        } else if (activeStep === 2) {
+          pvTabName.textContent = 'Resend · Domains';
+          const isDomDone = guideState.email.steps.domain;
+          pvContent.innerHTML = `
+            <div class="pv-header-row" style="margin-bottom:12px;">
+              <div class="pv-icon-title">
+                <div class="pv-mail-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <div>
+                  <div style="font-weight:700; font-size:14.5px; color:var(--ink);">mail.yourdomain.com</div>
+                  <div style="font-size:12px; color:var(--mute);">Required to send to external recipients</div>
+                </div>
+              </div>
+              <span class="pv-pill-status ${isDomDone ? 'connected' : 'mail'}">${isDomDone ? 'Verified' : 'DNS Pending'}</span>
+            </div>
+
+            <img src="/images/onboarding/email-step2.png" alt="Resend domain DNS records" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <div class="pv-info-box">
+              <span class="pv-pill-status connected">Verified</span>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <a href="https://resend.com/domains" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-align:center; font-size:12.5px; padding:9px 10px; border-radius:999px; text-decoration:none;">Open Resend Domains ↗</a>
+              <a href="/index.html?onb_guide=email&onb_step=2&onb_total=6&onb_label=Enter%20verified%20From%20email#sec-sender" class="pv-primary-btn mail-btn" style="flex:1; font-size:12.5px; padding:9px 10px;">Use From Email →</a>
+            </div>
+          `;
+        } else if (activeStep === 3) {
+          pvTabName.textContent = 'Resend · Webhooks';
+          const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(window.location.origin);
+          pvContent.innerHTML = `
+            <img src="/images/onboarding/email-step3.png" alt="Resend Add webhook modal" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+            <label class="pv-label">Your Webhook Endpoint URL</label>
+            <div style="display:flex; gap:8px; margin-bottom:12px; align-items:stretch;">
+              <div class="pv-input-mock" style="margin:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:monospace; font-size:12px; color:var(--ink);">${webhookEndpointUrl}</div>
+              <button type="button" id="pv-copy-webhook-btn" class="btn-secondary" style="font-size:12px; padding:0 12px; border-radius:10px; white-space:nowrap;">Copy URL</button>
+            </div>
+
+            <div class="pv-info-box" style="margin-bottom:12px;">
+              <strong>${isLocalhost ? 'Local URL note (localhost detected)' : 'Ready to paste in Resend'}</strong>
+              <p>${isLocalhost
+                ? 'Users on your deployed HTTPS site just copy-paste that HTTPS URL directly (no ngrok needed). For local dev testing only, use ngrok http 3000.'
+                : 'Paste this live HTTPS URL directly into Resend → Webhooks. No ngrok or extra setup is needed.'}</p>
+            </div>
+
+            <label class="pv-label">Events to subscribe in Resend</label>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px;">
+              <span class="pv-pill-status mail">email.sent</span>
+              <span class="pv-pill-status mail">email.delivered</span>
+              <span class="pv-pill-status mail">email.opened</span>
+              <span class="pv-pill-status mail">email.clicked</span>
+              <span class="pv-pill-status mail">email.complained</span>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+              <a href="https://resend.com/webhooks" target="_blank" rel="noopener noreferrer" class="btn-secondary" style="flex:1; text-align:center; font-size:12.5px; padding:9px 10px; border-radius:999px; text-decoration:none;">Open Resend Webhooks ↗</a>
+              <a href="/tracking.html?onb_guide=email&onb_step=3&onb_total=6&onb_label=Verify%20Resend%20webhook%20tracking" class="pv-primary-btn mail-btn" style="flex:1; font-size:12.5px; padding:9px 10px;">Open Tracking →</a>
+            </div>
+          `;
+          const copyBtn = document.getElementById('pv-copy-webhook-btn');
+          if (copyBtn) {
+            copyBtn.addEventListener('click', () => {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(webhookEndpointUrl).then(() => {
+                  copyBtn.textContent = 'Copied!';
+                  setTimeout(() => { copyBtn.textContent = 'Copy URL'; }, 1800);
+                }).catch(() => {});
+              }
+            });
+          }
+        } else if (activeStep === 4 && emailStep2Route === 'sheet') {
+          pvTabName.textContent = 'Send email · Recipients';
+          pvContent.innerHTML = `
+            <img src="/images/onboarding/email-step4-sheet.png" alt="Send email Recipients upload" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <a href="/index.html?onb_guide=email&onb_step=4&onb_total=6&onb_label=Load%20your%20recipients#sec-recipients" class="pv-primary-btn mail-btn">Upload Recipients →</a>
+          `;
+        } else if (activeStep === 4 && emailStep2Route === 'manual') {
+          pvTabName.textContent = 'Send email · Manual Entry';
+          pvContent.innerHTML = `
+            <img src="/images/onboarding/email-step4.png" alt="Send email Manual entry" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <a href="/index.html?onb_guide=email&onb_step=4&onb_total=6&onb_sub=manual&onb_label=Paste%20recipients%20manually#sec-recipients" class="pv-primary-btn mail-btn">Open Manual Entry →</a>
+          `;
+        } else if (activeStep === 5) {
+          pvTabName.textContent = 'Send email · Compose';
+          pvContent.innerHTML = `
+            <img src="/images/onboarding/email-step5.png" alt="Send email Compose" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <a href="/index.html?onb_guide=email&onb_step=5&onb_total=6&onb_label=Compose%20%26%20send%20emails#sec-content" class="pv-primary-btn mail-btn">Open Compose →</a>
+            <p class="pv-foot-note">View live per-recipient status right below in Send results.</p>
+          `;
+        } else {
+          pvTabName.textContent = 'Send email · Tracking';
+          pvContent.innerHTML = `
+            <img src="/images/onboarding/email-step6.png" alt="Send email Tracking" style="width:100%; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:12px;" />
+
+            <a href="/tracking.html?onb_guide=email&onb_step=6&onb_total=6&onb_label=Track%20opens%2C%20clicks%20%26%20delivery" class="pv-primary-btn mail-btn">Open Tracking Dashboard →</a>
+          `;
+        }
+      }
+
+      function renderWorkspace() {
+        if (!activeTrack) {
+          chooserView.style.display = 'block';
+          workspaceView.style.display = 'none';
+          updateChooserBadges();
+          return;
+        }
+
+        chooserView.style.display = 'none';
+        workspaceView.style.display = 'block';
+        workspaceView.setAttribute('data-track', activeTrack);
+
+        trackLinkedinContainer.style.display = activeTrack === 'linkedin' ? 'block' : 'none';
+        trackEmailContainer.style.display = activeTrack === 'email' ? 'block' : 'none';
+
+        if (switchLinkedinBtn) {
+          switchLinkedinBtn.classList.toggle('active-li', activeTrack === 'linkedin');
+        }
+        if (switchEmailBtn) {
+          switchEmailBtn.classList.toggle('active-email', activeTrack === 'email');
+        }
+
+        const state = guideState[activeTrack];
+        const cards = document.querySelectorAll(`.onb-card[data-track-card="${activeTrack}"]`);
+        cards.forEach(card => {
+          const stepNum = Number(card.dataset.step);
+          const stepKey = card.dataset.stepKey;
+          const badge = card.querySelector('.onb-num-badge');
+          const statusPill = card.querySelector('.onb-step-status-pill');
+          const isDone = Boolean(state.steps[stepKey]);
+          const isAuto = Boolean(state.autoSteps[stepKey]);
+          const isActive = stepNum === activeStep;
+
+          card.classList.toggle('active', isActive);
+          card.classList.toggle('done', isDone);
+          if (badge) {
+            badge.textContent = isDone ? '✓' : String(stepNum);
+          }
+          if (statusPill) {
+            statusPill.textContent = isAuto ? '✓ Auto-detected' : '✓ Done';
+          }
+        });
+
+        const doneCount = state.completedCount;
+        const totalSteps = STEP_KEYS[activeTrack].length;
+        if (progressText) progressText.textContent = `${doneCount} of ${totalSteps} complete`;
+        if (progressFill) progressFill.style.width = `${Math.round((doneCount / totalSteps) * 100)}%`;
+        if (completeBanner) completeBanner.classList.toggle('visible', doneCount >= totalSteps);
+
+        if (activeTrack === 'linkedin') {
+          if (completeTitle) {
+            completeTitle.textContent = "You're all set!";
+            completeTitle.style.color = '#065f46';
+          }
+          if (completeSub) {
+            completeSub.textContent = `All ${totalSteps} LinkedIn Automation steps are complete. Ready to run outreach.`;
+            completeSub.style.color = '#047857';
+          }
+          if (finishCta) {
+            finishCta.href = '/linkedin.html';
+            finishCta.className = 'btn-primary btn-linkedin onb-payoff-cta';
+            finishCta.textContent = 'Go to LinkedIn Workspace →';
+          }
+        } else {
+          if (completeTitle) {
+            completeTitle.textContent = "You're all set!";
+            completeTitle.style.color = '#4c1d95';
+          }
+          if (completeSub) {
+            completeSub.textContent = `All ${totalSteps} Email Sender steps are complete. Ready to launch your next campaign.`;
+            completeSub.style.color = '#5b21b6';
+          }
+          if (finishCta) {
+            finishCta.href = '/index.html';
+            finishCta.className = 'btn-primary btn-email onb-payoff-cta';
+            finishCta.textContent = 'Go to Send Email →';
+          }
+        }
+
+        // Sync LinkedIn Step 2 route
+        const routeSheetBtn = document.getElementById('route-btn-sheet');
+        const routeSearchBtn = document.getElementById('route-btn-search');
+        const listSheet = document.getElementById('step2-list-sheet');
+        const listSearch = document.getElementById('step2-list-search');
+        const openTab2 = document.getElementById('step2-open-tab');
+
+        if (routeSheetBtn) routeSheetBtn.classList.toggle('selected', linkedinStep2Route === 'sheet');
+        if (routeSearchBtn) routeSearchBtn.classList.toggle('selected', linkedinStep2Route === 'search');
+        if (listSheet) listSheet.style.display = linkedinStep2Route === 'sheet' ? 'flex' : 'none';
+        if (listSearch) listSearch.style.display = linkedinStep2Route === 'search' ? 'flex' : 'none';
+        if (openTab2) {
+          if (linkedinStep2Route === 'sheet') {
+            openTab2.href = '/linkedin.html?tab=tab-queue&onb_guide=linkedin&onb_step=2&onb_label=Import%20your%20leads';
+            openTab2.textContent = 'Open Queue and automation →';
+          } else {
+            openTab2.href = '/lead-finder?tab=tab-linkedin&onb_guide=linkedin&onb_step=2&onb_label=Find%20leads%20on%20LinkedIn';
+            openTab2.textContent = 'Open Get lead from LinkedIn →';
+          }
+        }
+
+        // Sync Email Step 2 route
+        const emailSheetBtn = document.getElementById('email-route-btn-sheet');
+        const emailManualBtn = document.getElementById('email-route-btn-manual');
+        const emailListSheet = document.getElementById('email-step2-list-sheet');
+        const emailListManual = document.getElementById('email-step2-list-manual');
+        const emailOpenTab2 = document.getElementById('email-step2-open-tab');
+
+        if (emailSheetBtn) emailSheetBtn.classList.toggle('selected', emailStep2Route === 'sheet');
+        if (emailManualBtn) emailManualBtn.classList.toggle('selected', emailStep2Route === 'manual');
+        if (emailListSheet) emailListSheet.style.display = emailStep2Route === 'sheet' ? 'flex' : 'none';
+        if (emailListManual) emailListManual.style.display = emailStep2Route === 'manual' ? 'flex' : 'none';
+        if (emailOpenTab2) {
+          if (emailStep2Route === 'sheet') {
+            emailOpenTab2.href = '/index.html?onb_guide=email&onb_step=4&onb_total=6&onb_label=Load%20your%20recipients#sec-recipients';
+            emailOpenTab2.textContent = 'Open Recipients Upload →';
+          } else {
+            emailOpenTab2.href = '/index.html?onb_guide=email&onb_step=4&onb_total=6&onb_sub=manual&onb_label=Paste%20recipients%20manually#sec-recipients';
+            emailOpenTab2.textContent = 'Open Manual Entry →';
+          }
+        }
+
+        renderPreview();
+      }
+
+      function selectTrack(track, forcedStep = null) {
+        activeTrack = track === 'email' ? 'email' : 'linkedin';
+        // Open first incomplete step by default unless explicitly requested via URL ?step=
+        activeStep = forcedStep || guideState[activeTrack].activeStep || 1;
+
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set('track', activeTrack);
+          url.searchParams.delete('step');
+          window.history.replaceState({}, '', url.toString());
+        } catch {}
+
+        renderWorkspace();
+      }
+
+      function returnToChooser() {
+        activeTrack = null;
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('track');
+          url.searchParams.delete('step');
+          window.history.replaceState({}, '', url.toString());
+        } catch {}
+        renderWorkspace();
+      }
+
+      document.querySelectorAll('[data-choose-track]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectTrack(btn.dataset.chooseTrack);
+        });
+      });
+
+      document.querySelectorAll('[data-dismiss-onboarding]').forEach(btn => {
+        btn.addEventListener('click', dismissOnboarding);
+      });
+
+      const backBtn = document.getElementById('onb-back-chooser-btn');
+      if (backBtn) {
+        backBtn.addEventListener('click', returnToChooser);
+      }
+
+      document.querySelectorAll('[data-select-step]').forEach(head => {
+        head.addEventListener('click', () => {
+          activeStep = Number(head.dataset.selectStep);
+          renderWorkspace();
+        });
+      });
+
+      document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          linkedinStep2Route = btn.dataset.route === 'search' ? 'search' : 'sheet';
+          activeStep = 2;
+          renderWorkspace();
+        });
+      });
+
+      document.querySelectorAll('[data-email-route]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          emailStep2Route = btn.dataset.emailRoute === 'manual' ? 'manual' : 'sheet';
+          activeStep = 4;
+          renderWorkspace();
+        });
+      });
+
+      document.querySelectorAll('[data-mark-done]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!activeTrack) return;
+          const stepNum = Number(btn.dataset.markDone);
+          const stepKey = btn.dataset.stepKey;
+          const totalSteps = STEP_KEYS[activeTrack].length;
+          btn.disabled = true;
+          await markStepComplete(activeTrack, stepKey);
+          btn.disabled = false;
+          // Advance to next incomplete step
+          activeStep = stepNum < totalSteps ? guideState[activeTrack].activeStep : totalSteps;
+          renderWorkspace();
+        });
+      });
+
+      const resetBtn = document.getElementById('onb-reset-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', async () => {
+          if (!activeTrack) return;
+          await resetTrackProgress(activeTrack);
+          activeStep = guideState[activeTrack].activeStep || 1;
+          renderWorkspace();
+        });
+      }
+
+      // Initialize progress from guest fallback first, then override with real server status if logged in
+      loadGuestFallback();
+      const serverData = await fetchServerStatus();
+      if (!serverData) {
+        updateChooserBadges();
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlTrack = params.get('track');
+      const urlStep = Number(params.get('step') || 0) || null;
+      if (urlTrack === 'linkedin' || urlTrack === 'email') {
+        selectTrack(urlTrack, urlStep);
+      } else {
+        renderWorkspace();
+      }
+    });
+
+    // Reuse LinkedIn's #onb-shot-lightbox for Email preview screenshots
+    const pvContainer = document.getElementById('pv-content');
+    if (pvContainer) {
+      const style = document.createElement('style');
+      style.textContent = '#pv-content img { cursor: zoom-in; }';
+      document.head.appendChild(style);
+
+      pvContainer.addEventListener('click', (e) => {
+        const img = e.target.closest('img');
+        if (!img || img.closest('.pv-shot-frame')) return;
+        const lightbox = document.getElementById('onb-shot-lightbox');
+        const lbImg = document.getElementById('onb-lightbox-img');
+        const lbTitle = document.getElementById('onb-lightbox-title');
+        if (!lightbox || !lbImg) return;
+        lbImg.src = img.src;
+        lbImg.alt = img.alt || 'Expanded app screenshot';
+        if (lbTitle) lbTitle.textContent = img.alt || 'Preview';
+        lightbox.classList.add('open');
+      });
+    }
+  </script>
+</body>
+</html>

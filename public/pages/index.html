@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Send email · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- ── Top Bar ── -->
+  <header class="hub-header">
+    <div class="hub-nav-inner">
+      <a href="/home.html" class="hub-brand">
+        <img src="/images/logo-full.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text.png" alt="Outreach Hub" style="height:28px;object-fit:contain;" />
+      </a>
+
+      <div class="hub-nav-right">
+        <nav class="hub-nav-links">
+          <a href="/home.html" class="hub-nav-item">Home</a>
+          <a href="/lead-finder" class="hub-nav-item"><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lead Finder</a>
+          <a href="/index.html" class="hub-nav-item active-email">Send email</a>
+          <a href="/campaigns.html" class="hub-nav-item">Campaigns</a>
+          <a href="/linkedin.html" class="hub-nav-item">LinkedIn</a>
+          <a href="/leads.html" class="hub-nav-item">Lead Tracker</a>
+        </nav>
+
+        <div class="hub-profile-dropdown" id="hub-profile-dropdown">
+          <button type="button" class="hub-user-pill" id="hub-profile-trigger" aria-haspopup="true" aria-expanded="false">
+            <span id="nav-avatar" class="hub-avatar">J</span>
+            <span id="nav-user-name">Jigar Shah</span>
+            <svg class="hub-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="hub-profile-menu" id="hub-profile-menu">
+            <div class="hub-profile-menu-header">
+              <div class="hub-menu-name" id="menu-user-name">Jigar Shah</div>
+              <div class="hub-menu-email" id="menu-user-email">jigar.shah@mettlebyte.com</div>
+            </div>
+            <div class="hub-profile-menu-divider"></div>
+            <button id="nav-change-password-btn" type="button" class="hub-profile-menu-item neutral">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              <span>Change password</span>
+            </button>
+            <button id="nav-logout-btn" type="button" class="hub-profile-menu-item">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Main Content ── -->
+  <main class="hub-page-container">
+    <div class="hub-page-header">
+      <h1 class="hub-page-title">Send email</h1>
+      <p class="hub-page-subtitle">Bulk email through Resend.</p>
+    </div>
+
+    <!-- ── Subtabs ── -->
+    <div class="hub-tabs">
+      <button type="button" class="hub-tab-btn active tab-email" id="tab-compose-btn">Compose</button>
+      <a href="/tracking.html" class="hub-tab-btn" id="tab-tracking-btn">Email Tracking</a>
+      <a href="/campaigns.html" class="hub-tab-btn" id="tab-campaigns-btn">Track Campaign</a>
+    </div>
+
+    <!-- Hidden status pill for backward compatibility with app.js -->
+    <div id="statusPill" style="display: none;">
+      <span class="status-dot idle"></span>
+      <span id="statusText">Ready</span>
+    </div>
+
+    <form id="emailForm" novalidate>
+      <div class="email-compose-grid" style="display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start;">
+        <div class="email-compose-main">
+      <!-- ── Card 1: Sender ── -->
+      <section class="hub-card" id="sec-sender">
+        <div class="hub-card-header">
+          <h2 class="hub-card-title">Sender</h2>
+          <p class="hub-card-subtitle">Your API key is used only to send and is never stored.</p>
+        </div>
+
+        <div class="hub-form-row">
+          <div class="hub-form-group">
+            <label for="apiKey" class="hub-label">Resend API key</label>
+            <div class="input-eye-wrapper">
+              <input type="password" id="apiKey" class="hub-input has-eye" placeholder="re_xxxxxxxxxxxxxxxxx" autocomplete="off" />
+              <button type="button" class="eye-toggle-btn" onclick="toggleApiKey()" title="Show/hide key" aria-label="Toggle password visibility">
+                <svg id="eyeIcon" viewBox="0 0 20 20" fill="currentColor" width="16" height="16">
+                  <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                  <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                </svg>
+              </button>
+            </div>
+            <span class="hub-hint">Free plan: 3,000 emails a month, 100 a day.</span>
+          </div>
+
+          <div class="hub-form-group">
+            <label for="fromEmail" class="hub-label">From email</label>
+            <input type="email" id="fromEmail" class="hub-input" placeholder="you@yourdomain.com" />
+            <span class="hub-hint">Use onboarding@resend.dev for testing.</span>
+          </div>
+        </div>
+
+        <div class="hub-form-group">
+          <label for="fromName" class="hub-label">Display name</label>
+          <input type="text" id="fromName" class="hub-input" placeholder="Your name or company" />
+        </div>
+      </section>
+
+      <!-- ── Card 2: Recipients ── -->
+      <section class="hub-card" id="sec-recipients">
+        <div class="hub-card-header">
+          <h2 class="hub-card-title">Recipients</h2>
+          <p class="hub-card-subtitle">Upload a spreadsheet or enter addresses manually.</p>
+        </div>
+
+        <!-- Inner tab switch: Upload file vs Manual entry -->
+        <div class="recipients-subtabs">
+          <button type="button" class="tab-btn recipients-subtab-btn active" data-tab="excel">Upload file</button>
+          <button type="button" class="tab-btn recipients-subtab-btn" data-tab="manual">Manual entry</button>
+        </div>
+
+        <!-- Excel / CSV Pane -->
+        <div class="tab-panel active" id="tab-excel">
+          <div class="hub-dropzone" id="dropZone">
+            <span class="dropzone-icon" style="font-size: 28px;">📁</span>
+            <span class="hub-dropzone-text">Click to choose or drag & drop <strong>.xlsx</strong> or <strong>.csv</strong></span>
+            <span class="hub-dropzone-hint">Excel (.xlsx, .xls) or CSV — max 5 MB</span>
+            <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+          </div>
+
+          <div id="parseResult" class="parse-result hidden" style="margin-top: 14px;">
+            <div class="parse-bar">
+              <span id="parsedCount" style="font-weight: 600; font-size: 14px;"></span>
+              <button type="button" class="btn-text-danger" id="clearExcel">Remove file</button>
+            </div>
+            <div class="email-tags" id="emailTags"></div>
+          </div>
+        </div>
+
+        <!-- Manual Pane -->
+        <div class="tab-panel" id="tab-manual">
+          <div class="hub-form-group" style="margin-top: 14px;">
+            <textarea id="manualEmails" class="hub-textarea" rows="4" placeholder="One email address per line"></textarea>
+            <span class="hub-hint">One per line, or comma-separated.</span>
+          </div>
+          <button type="button" class="btn-secondary" onclick="parseManual()" style="margin-top: 4px;">
+            Add to list
+          </button>
+        </div>
+
+        <!-- Summary Bar -->
+        <div id="recipientSummary" class="recipient-summary-bar hidden">
+          <div class="recipient-count-badge">
+            <strong><span id="totalCount">0</span> recipients loaded</strong>
+          </div>
+          <button type="button" class="btn-text-danger" onclick="clearAll()">Clear all</button>
+        </div>
+      </section>
+
+      <!-- ── Card 3: Message ── -->
+      <!-- Campaign Type Selector (One-time vs Automated Sequence) -->
+      <section class="hub-card" id="sec-campaign-type" style="margin-bottom: 18px;">
+        <div class="hub-card-header" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+          <div>
+            <h2 class="hub-card-title">Campaign type</h2>
+            <p class="hub-card-subtitle">Send a one-time bulk email or build an automated multi-step sequence.</p>
+          </div>
+          <div style="display: inline-flex; gap: 6px; padding: 4px; background: #f1f5f9; border-radius: 999px;">
+            <button type="button" id="mode-onetime-btn" style="border: none; border-radius: 999px; padding: 8px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer; background: transparent; color: var(--mute); transition: all 0.15s;">One-time</button>
+            <button type="button" id="mode-sequence-btn" style="border: none; border-radius: 999px; padding: 8px 18px; font-size: 13.5px; font-weight: 600; cursor: pointer; background: transparent; color: var(--mute); transition: all 0.15s;">Automated Sequence</button>
+          </div>
+        </div>
+
+        <div id="sequence-builder-wrap" class="hidden">
+          <div style="margin-bottom: 14px;">
+            <div class="hub-form-group" style="margin: 0;">
+              <label class="hub-label" for="seq-campaign-name">Campaign name</label>
+              <input type="text" id="seq-campaign-name" class="hub-input" placeholder="e.g., December Client Outreach" />
+            </div>
+          </div>
+
+          <div style="font-size: 12.5px; color: var(--mute); margin-bottom: 10px;">
+            Personalization variables: <code>{{first_name}}</code>, <code>{{last_name}}</code>, <code>{{email}}</code>, <code>{{company_name}}</code>
+          </div>
+
+          <div id="seq-steps-list" style="display: grid; gap: 12px;"></div>
+
+          <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <button type="button" id="seq-add-step-btn" class="btn-secondary">+ Add email step</button>
+            <button type="button" id="seq-launch-btn" class="btn-primary btn-email" style="display: none;">Start Automated Sequence →</button>
+          </div>
+          <p id="seq-status-msg" style="margin: 10px 0 0; font-size: 0.9rem;"></p>
+        </div>
+      </section>
+
+      <section class="hub-card hidden" id="sec-content">
+        <div class="hub-card-header">
+          <h2 class="hub-card-title">Message</h2>
+          <p class="hub-card-subtitle">Write your subject line and message body.</p>
+        </div>
+
+        <div class="hub-form-group">
+          <label for="subject" class="hub-label">Subject</label>
+          <input type="text" id="subject" class="hub-input" placeholder="Your email subject line" />
+        </div>
+
+        <div class="hub-form-group">
+          <label class="hub-label">Body</label>
+          <div class="rich-editor-wrapper">
+            <div class="rich-editor-toolbar">
+              <button type="button" class="tb-btn" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+              <button type="button" class="tb-btn" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+              <button type="button" class="tb-btn" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+              <span class="tb-divider"></span>
+              <button type="button" class="tb-btn" onclick="fmt('insertUnorderedList')" title="Bullet list">•</button>
+              <button type="button" class="tb-btn" onclick="insertLink()" title="Insert link">🔗</button>
+              <span class="tb-divider"></span>
+              <button type="button" class="tb-btn" onclick="toggleSource()" id="htmlToggle" title="Toggle HTML source">&lt;/&gt;</button>
+            </div>
+            <div id="bodyEditor" class="body-editor" contenteditable="true" data-placeholder="Write your email message here…"></div>
+            <textarea id="bodySource" class="body-source hidden" rows="10" placeholder="<p>Your HTML here…</p>"></textarea>
+          </div>
+        </div>
+      </section>
+
+        </div>
+
+        <aside class="hub-card" id="ready-to-send-card" style="position: sticky; top: 24px;">
+          <h3 style="margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--ink);">Ready to send?</h3>
+          <div style="display: grid; gap: 10px; margin-bottom: 16px; font-size: 13.5px;">
+            <div id="ready-step-1" style="display: flex; align-items: center; gap: 10px;">
+              <span class="ready-num" style="width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309;">1</span>
+              <span>API key added</span>
+            </div>
+            <div id="ready-step-2" style="display: flex; align-items: center; gap: 10px;">
+              <span class="ready-num" style="width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309;">2</span>
+              <span>From email set</span>
+            </div>
+            <div id="ready-step-3" style="display: flex; align-items: center; gap: 10px;">
+              <span class="ready-num" style="width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309;">3</span>
+              <span>Add recipients</span>
+            </div>
+            <div id="ready-step-4" style="display: flex; align-items: center; gap: 10px;">
+              <span class="ready-num" style="width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309;">4</span>
+              <span>Select campaign type</span>
+            </div>
+            <div id="ready-step-5" style="display: flex; align-items: center; gap: 10px;">
+              <span class="ready-num" style="width: 22px; height: 22px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fef3c7; color: #b45309;">5</span>
+              <span>Write subject and body</span>
+            </div>
+          </div>
+          <div style="background: #f1f5f9; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--mute); margin-bottom: 14px;">
+            Free plan: 3,000 emails a month, 100 a day.
+          </div>
+          <div id="validationMsg" class="alert-error hidden" style="margin-bottom: 10px;"></div>
+          <button type="submit" class="btn-primary btn-email" id="sendBtn" disabled style="width: 100%; justify-content: center; border-radius: 999px;">
+            <span id="sendLabel">Send emails</span>
+            <span id="sendSpinner" class="spinner hidden"></span>
+          </button>
+        </aside>
+      </div>
+    </form>
+
+    <!-- ── Send Results ── -->
+    <div id="resultsPanel" class="hub-card results-panel hidden" style="margin-top: 24px;">
+      <div class="hub-card-header" style="display: flex; align-items: center; justify-content: space-between;">
+        <h2 class="hub-card-title">Send results</h2>
+        <button type="button" class="btn-secondary" onclick="document.getElementById('resultsPanel').classList.add('hidden')">✕ Close</button>
+      </div>
+      <div id="resultSummary" class="result-summary" style="margin-bottom: 16px;"></div>
+
+      <div class="hub-table-wrapper">
+        <table class="hub-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Message</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

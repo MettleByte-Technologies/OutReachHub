@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lead Finder · Outreach Hub</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/linkedin.css" />
+  <link rel="stylesheet" href="/css/lead-finder.css" />
+</head>
+<body class="lead-finder-body">
+  <header class="hub-header">
+    <div class="hub-nav-inner">
+      <a href="/home.html" class="hub-brand">
+        <img src="/images/logo-full.png" alt="Outreach Hub" style="height:40px;object-fit:contain;" />
+        <img src="/images/logo-text.png" alt="Outreach Hub" style="height:28px;object-fit:contain;" />
+      </a>
+      <div class="hub-nav-right">
+        <nav class="hub-nav-links">
+          <a href="/home.html" class="hub-nav-item">Home</a>
+          <a href="/lead-finder" class="hub-nav-item active-find"><svg class="nav-search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Lead Finder</a>
+          <a href="/index.html" class="hub-nav-item">Send email</a>
+          <a href="/linkedin.html" class="hub-nav-item">LinkedIn</a>
+          <a href="/leads.html" class="hub-nav-item">Lead Tracker</a>
+        </nav>
+        <div class="hub-profile-dropdown" id="hub-profile-dropdown">
+          <button type="button" class="hub-user-pill" id="hub-profile-trigger" aria-haspopup="true" aria-expanded="false">
+            <span id="nav-avatar" class="hub-avatar">J</span>
+            <span id="nav-user-name">Jigar Shah</span>
+            <svg class="hub-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="hub-profile-menu" id="hub-profile-menu">
+            <div class="hub-profile-menu-header">
+              <div id="menu-user-name" class="hub-profile-name">Jigar Shah</div>
+              <div id="menu-user-email" class="hub-profile-email">jigar.shah@mettlebyte.com</div>
+            </div>
+            <div class="hub-profile-menu-items">
+              <button type="button" class="hub-menu-item danger" id="nav-logout-btn">Sign out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="hub-page-container lead-finder-page">
+    <div class="hub-page-header lf-page-header">
+      <div>
+        <span class="lf-eyebrow">CLAY POWERED PROSPECTING</span>
+        <h1 class="hub-page-title">Lead Finder</h1>
+        <p class="hub-page-subtitle">Find potential customers using Clay or LinkedIn search URLs.</p>
+      </div>
+    </div>
+
+    <div class="hub-tabs">
+      <button type="button" class="hub-tab-btn active tab-li tab-btn" data-tab="tab-linkedin">
+        Get lead from LinkedIn
+      </button>
+      <button type="button" class="hub-tab-btn tab-btn" data-tab="tab-clay">
+        Clay Lead Finder
+      </button>
+      <button type="button" class="hub-tab-btn tab-btn" data-tab="tab-instantly">
+        Instantly Lead Finder
+      </button>
+    </div>
+
+    <div id="tab-clay" class="tab-pane">
+    <section class="lf-card" aria-labelledby="lf-search-title">
+      <div class="lf-card-heading">
+        <div class="lf-card-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
+        </div>
+        <div>
+          <h2 id="lf-search-title">Search criteria</h2>
+          <p>Choose your ideal companies and decision-makers.</p>
+        </div>
+      </div>
+
+      <form id="lead-search-form" novalidate>
+        <div class="lf-form-grid">
+          <div class="lf-field">
+            <label for="lf-country">Country</label>
+            <select id="lf-country" name="country">
+              <option value="">Any country</option>
+              <option>United Kingdom</option>
+              <option>United States</option>
+              <option>India</option>
+              <option>Canada</option>
+              <option>Australia</option>
+            </select>
+            <span class="lf-help">Filters by the company headquarters country reported by Clay.</span>
+          </div>
+
+          <div class="lf-field">
+            <label for="lf-industry-input">Industry</label>
+            <div class="lf-tag-editor">
+              <div id="lf-industry-chips" class="lf-chips" aria-live="polite"></div>
+              <div class="lf-tag-entry">
+                <input id="lf-industry-input" type="text" list="lf-industry-options" placeholder="Loading Clay industries…" autocomplete="off" disabled />
+                <button id="lf-industry-add" type="button" class="lf-add-tag" data-add-tag="industry" aria-label="Add industry" disabled>Add</button>
+              </div>
+            </div>
+            <datalist id="lf-industry-options"></datalist>
+            <span id="lf-industry-help" class="lf-help" aria-live="polite">Loading the supported industry list from Clay…</span>
+          </div>
+
+          <fieldset class="lf-field lf-types-field">
+            <legend>Company type</legend>
+            <div class="lf-checkbox-grid">
+              <label><input type="checkbox" name="companyType" value="Privately held" /><span>Privately held</span></label>
+              <label><input type="checkbox" name="companyType" value="Public company" /><span>Public company</span></label>
+              <label><input type="checkbox" name="companyType" value="Partnership" /><span>Partnership</span></label>
+              <label><input type="checkbox" name="companyType" value="Self-employed" /><span>Self-employed</span></label>
+              <label><input type="checkbox" name="companyType" value="Nonprofit" /><span>Nonprofit</span></label>
+              <label><input type="checkbox" name="companyType" value="Educational" /><span>Educational</span></label>
+              <label><input type="checkbox" name="companyType" value="Self-owned" /><span>Self-owned</span></label>
+              <label><input type="checkbox" name="companyType" value="Government agency" /><span>Government agency</span></label>
+            </div>
+          </fieldset>
+
+          <div class="lf-field lf-employees-field">
+            <label>Company size <span class="lf-label-muted">(employees)</span></label>
+            <div class="lf-range-inputs">
+              <div><label class="lf-sr-only" for="lf-min-employees">Minimum employees</label><input id="lf-min-employees" type="number" min="1" max="10000000" placeholder="Min" /></div>
+              <span aria-hidden="true">to</span>
+              <div><label class="lf-sr-only" for="lf-max-employees">Maximum employees</label><input id="lf-max-employees" type="number" min="1" max="10000000" placeholder="Max" /></div>
+            </div>
+          </div>
+
+          <div class="lf-field">
+            <label for="lf-title-input">Job titles</label>
+            <div class="lf-tag-editor">
+              <div id="lf-title-chips" class="lf-chips" aria-live="polite"></div>
+              <div class="lf-tag-entry">
+                <input id="lf-title-input" type="text" list="lf-title-options" placeholder="Add a job title" autocomplete="off" />
+                <button type="button" class="lf-add-tag" data-add-tag="title" aria-label="Add job title">Add</button>
+              </div>
+            </div>
+            <datalist id="lf-title-options">
+              <option value="Founder"></option><option value="Co-Founder"></option>
+              <option value="CEO"></option><option value="CTO"></option>
+              <option value="Marketing Director"></option><option value="Head of Marketing"></option>
+              <option value="Ecommerce Manager"></option><option value="Sales Manager"></option>
+            </datalist>
+            <span class="lf-help">Choose a suggestion or enter your own.</span>
+          </div>
+
+          <div class="lf-field lf-count-field">
+            <label for="lf-lead-count">Number of leads</label>
+            <select id="lf-lead-count">
+              <option value="10">10 leads</option>
+              <option value="25">25 leads</option>
+              <option value="50">50 leads</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lf-form-error" class="lf-inline-error" role="alert" hidden></div>
+        <div class="lf-form-footer">
+          <p>Clay’s available search results and workspace quota determine the final count.</p>
+          <button id="lf-submit" type="submit" class="lf-primary-button">
+            <span class="lf-button-spinner" aria-hidden="true"></span>
+            <svg class="lf-find-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <span class="lf-button-label">Find Leads</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="lf-results" class="lf-card lf-results" aria-labelledby="lf-results-title" hidden>
+      <div class="lf-results-heading">
+        <div>
+          <h2 id="lf-results-title">Search results</h2>
+          <p id="lf-results-summary" class="lf-results-summary" aria-live="polite"></p>
+        </div>
+        <button id="lf-export-button" type="button" class="lf-secondary-button" disabled>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+          <span>Download Excel</span>
+        </button>
+      </div>
+
+      <div class="lf-results-controls">
+        <label class="lf-select-all"><input id="lf-select-all" type="checkbox" /><span>Select all visible</span></label>
+        <label class="lf-result-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+          <input id="lf-result-search" type="search" placeholder="Search these results" aria-label="Search within results" />
+        </label>
+        <select id="lf-filter-industry" aria-label="Filter by industry"><option value="">All industries</option></select>
+        <select id="lf-filter-country" aria-label="Filter by country"><option value="">All countries</option></select>
+      </div>
+
+      <div id="lf-results-error" class="lf-inline-error" role="alert" hidden></div>
+      <div id="lf-loading-state" class="lf-loading-state" hidden aria-live="polite">
+        <span class="lf-spinner" aria-hidden="true"></span><span>Searching Clay for matching leads…</span>
+      </div>
+      <div id="lf-empty-state" class="lf-empty-state" hidden>
+        <div class="lf-empty-icon" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        </div>
+        <strong>No leads found</strong>
+        <span>Try broadening your criteria and search again.</span>
+      </div>
+      <div id="lf-table-wrap" class="lf-table-wrap" hidden>
+        <table class="lf-table">
+          <thead>
+            <tr>
+              <th class="lf-check-column"><span class="lf-sr-only">Select</span></th>
+              <th data-lead-field="companyName">Company name</th>
+              <th data-lead-field="website">Website</th>
+              <th data-lead-field="industry">Industry</th>
+              <th data-lead-field="companyType">Company type</th>
+              <th data-lead-field="employeeCount">Employee count / size</th>
+              <th data-lead-field="country">Country</th>
+              <th data-lead-field="contactName">Contact name</th>
+              <th data-lead-field="jobTitle">Job title</th>
+              <th data-lead-field="businessEmail">Business email</th>
+              <th data-lead-field="linkedinUrl">LinkedIn URL</th>
+            </tr>
+          </thead>
+          <tbody id="lf-table-body"></tbody>
+        </table>
+      </div>
+      <div id="lf-pagination" class="lf-pagination" hidden>
+        <span id="lf-page-summary"></span>
+        <div>
+          <button id="lf-previous-page" type="button" class="lf-page-button">Previous</button>
+          <button id="lf-next-page" type="button" class="lf-page-button">Next</button>
+        </div>
+      </div>
+      <p class="lf-data-note">Clay’s people search does not return business email addresses. They are left blank here; this feature does not run enrichment.</p>
+    </section>
+    </div>
+
+    <div id="tab-linkedin" class="tab-pane active">
+      <section class="hub-card">
+        <div class="hub-card-header">
+          <h2 class="hub-card-title">Get lead from LinkedIn</h2>
+          <p class="hub-card-subtitle">Paste any LinkedIn search URL (People, Company, or Sales Navigator) to discover
+            leads via your connected LinkedIn account.</p>
+        </div>
+
+        <form id="li-lead-search-form" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px;">
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 260px;">
+              <label for="lead-search-url" class="hub-label">LinkedIn search URL</label>
+              <input id="lead-search-url" type="url" class="hub-input"
+                placeholder="https://www.linkedin.com/search/results/people/?keywords=founder" required />
+            </div>
+
+            <div style="width: 150px;">
+              <label for="lead-search-category" class="hub-label">For "All" search URLs</label>
+              <select id="lead-search-category" class="hub-select">
+                <option value="people" selected>People</option>
+                <option value="content">Posts (Authors)</option>
+                <option value="companies">Companies</option>
+              </select>
+            </div>
+
+            <div style="width: 130px;">
+              <label for="lead-search-limit" class="hub-label">Max leads</label>
+              <select id="lead-search-limit" class="hub-select">
+                <option value="10">10 leads</option>
+                <option value="25" selected>25 leads</option>
+                <option value="50">50 leads</option>
+                <option value="100">100 leads</option>
+              </select>
+            </div>
+
+            <div>
+              <button id="lead-search-btn" type="submit" class="btn-primary btn-linkedin" style="height: 42px;">
+                Find leads
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <p id="lead-search-status" class="message" role="status" style="margin-bottom: 14px;"></p>
+
+        <div id="lead-results-actions"
+          style="display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px;">
+          <label
+            style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; cursor: pointer;">
+            <input id="lead-select-all" type="checkbox" />
+            <span>Select all new (<span id="lead-selected-count">0</span> selected)</span>
+          </label>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button id="lead-download-csv-btn" type="button" class="btn-secondary"
+              style="padding: 6px 12px; font-size: 13px;">
+              📥 Export CSV
+            </button>
+            <button id="lead-load-more-btn" type="button" class="btn-secondary"
+              style="padding: 6px 12px; font-size: 13px; display: none;">
+              Load more
+            </button>
+            <button id="lead-add-queue-btn" type="button" class="btn-primary btn-linkedin"
+              style="padding: 6px 14px; font-size: 13px;" disabled>
+              Add selected to queue
+            </button>
+          </div>
+        </div>
+
+        <div class="hub-table-wrapper">
+          <table class="hub-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;"></th>
+                <th style="width: 100px;">Type</th>
+                <th>Lead details</th>
+                <th style="width: 140px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="lead-results-tbody"></tbody>
+          </table>
+        </div>
+        <p id="lead-results-empty" class="empty"
+          style="text-align: center; color: var(--mute); padding: 28px 0; margin: 0; font-size: 14px;">
+          Paste a LinkedIn search URL above and click "Find leads" to fetch matching profiles.
+        </p>
+      </section>
+    </div>
+
+    <div id="tab-instantly" class="tab-pane">
+      <section class="lf-card" aria-labelledby="inst-search-title">
+        <div class="lf-card-heading">
+          <div class="lf-card-icon" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M7 12h10M10 19h4"/></svg>
+          </div>
+          <div>
+            <h2 id="inst-search-title">Instantly Lead Finder</h2>
+            <p>Search Instantly SuperSearch leads using supported filters.</p>
+          </div>
+        </div>
+
+        <form id="inst-search-form" novalidate>
+          <div class="lf-form-grid">
+            <div class="lf-field">
+              <label for="inst-country">Company country</label>
+              <select id="inst-country" name="country">
+                <option value="">Any country</option>
+                <option>United Kingdom</option>
+                <option>United States</option>
+                <option>India</option>
+                <option>Canada</option>
+                <option>Australia</option>
+              </select>
+              <span class="lf-help">Filters by company location country.</span>
+            </div>
+
+            <div class="lf-field">
+              <label for="inst-industry">Industry</label>
+              <select id="inst-industry" name="industry">
+                <option value="">Any industry</option>
+                <option>Software &amp; Internet</option>
+                <option>Business Services</option>
+                <option>Financial Services</option>
+                <option>Retail</option>
+                <option>Manufacturing</option>
+                <option>Media &amp; Entertainment</option>
+                <option>Real Estate &amp; Construction</option>
+                <option>Education</option>
+                <option>Consumer Services</option>
+                <option>Telecommunications</option>
+                <option>Energy &amp; Utilities</option>
+                <option>Government</option>
+                <option>Non-Profit</option>
+              </select>
+            </div>
+
+            <div class="lf-field">
+              <label>Employee count</label>
+              <div class="lf-checkbox-grid">
+                <label><input type="checkbox" name="instEmployeeCount" value="0 - 25" /><span>0 - 25</span></label>
+                <label><input type="checkbox" name="instEmployeeCount" value="25 - 100" /><span>25 - 100</span></label>
+                <label><input type="checkbox" name="instEmployeeCount" value="100 - 250" /><span>100 - 250</span></label>
+                <label><input type="checkbox" name="instEmployeeCount" value="250 - 1000" /><span>250 - 1,000</span></label>
+                <label><input type="checkbox" name="instEmployeeCount" value="1K - 10K" /><span>1K - 10K</span></label>
+              </div>
+            </div>
+
+            <div class="lf-field">
+              <label>Seniority level</label>
+              <div class="lf-checkbox-grid">
+                <label><input type="checkbox" name="instLevel" value="C-Level" /><span>C-Level</span></label>
+                <label><input type="checkbox" name="instLevel" value="VP-Level" /><span>VP-Level</span></label>
+                <label><input type="checkbox" name="instLevel" value="Director-Level" /><span>Director-Level</span></label>
+                <label><input type="checkbox" name="instLevel" value="Manager-Level" /><span>Manager-Level</span></label>
+                <label><input type="checkbox" name="instLevel" value="Owner" /><span>Owner</span></label>
+                <label><input type="checkbox" name="instLevel" value="Partner" /><span>Partner</span></label>
+                <label><input type="checkbox" name="instLevel" value="Staff" /><span>Staff</span></label>
+              </div>
+            </div>
+
+            <div class="lf-field">
+              <label>Department</label>
+              <div class="lf-checkbox-grid">
+                <label><input type="checkbox" name="instDepartment" value="Sales" /><span>Sales</span></label>
+                <label><input type="checkbox" name="instDepartment" value="Marketing" /><span>Marketing</span></label>
+                <label><input type="checkbox" name="instDepartment" value="Engineering" /><span>Engineering</span></label>
+                <label><input type="checkbox" name="instDepartment" value="Operations" /><span>Operations</span></label>
+                <label><input type="checkbox" name="instDepartment" value="Human Resources" /><span>Human Resources</span></label>
+                <label><input type="checkbox" name="instDepartment" value="Support" /><span>Support</span></label>
+              </div>
+            </div>
+
+            <div class="lf-field">
+              <label for="inst-job-titles">Job titles</label>
+              <input id="inst-job-titles" type="text" placeholder="e.g. CEO, Founder (comma separated)" />
+              <span class="lf-help">Separate multiple titles with commas.</span>
+            </div>
+
+            <div class="lf-field">
+              <label for="inst-company-names">Company names</label>
+              <input id="inst-company-names" type="text" placeholder="e.g. Stripe, OpenAI (comma separated)" />
+            </div>
+
+            <div class="lf-field">
+              <label for="inst-domains">Company domains</label>
+              <input id="inst-domains" type="text" placeholder="e.g. stripe.com, openai.com (comma separated)" />
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+              <input id="inst-one-per-company" type="checkbox" />
+              <span>Show one lead per company</span>
+            </label>
+          </div>
+
+          <div id="inst-form-error" class="lf-inline-error" role="alert" hidden></div>
+          <div class="lf-form-footer">
+            <p>Instantly SuperSearch preview returns up to 50 matching leads per search.</p>
+            <button id="inst-submit" type="submit" class="lf-primary-button">
+              <span class="lf-button-spinner" aria-hidden="true"></span>
+              <svg class="lf-find-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+              <span class="lf-button-label">Find Leads</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="inst-results" class="lf-card lf-results" aria-labelledby="inst-results-title" hidden>
+        <div class="lf-results-heading">
+          <div>
+            <h2 id="inst-results-title">Instantly search results</h2>
+            <p id="inst-results-summary" class="lf-results-summary" aria-live="polite"></p>
+          </div>
+          <button id="inst-export-button" type="button" class="lf-secondary-button" disabled>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Download Excel</span>
+          </button>
+        </div>
+
+        <div class="lf-results-controls">
+          <label class="lf-select-all"><input id="inst-select-all" type="checkbox" /><span>Select all visible</span></label>
+          <label class="lf-result-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input id="inst-result-search" type="search" placeholder="Search these results" aria-label="Search within Instantly results" />
+          </label>
+        </div>
+
+        <div id="inst-results-error" class="lf-inline-error" role="alert" hidden></div>
+        <div id="inst-loading-state" class="lf-loading-state" hidden aria-live="polite">
+          <span class="lf-spinner" aria-hidden="true"></span>
+          <span>Fetching matching leads from Instantly…</span>
+        </div>
+        <div id="inst-empty-state" class="lf-empty-state" hidden>
+          <strong>No leads found</strong>
+          <span>Try broadening your criteria and search again.</span>
+        </div>
+        <div id="inst-table-wrap" class="lf-table-wrap" hidden>
+          <table class="lf-table">
+            <thead>
+              <tr>
+                <th class="lf-check-column"><span class="lf-sr-only">Select</span></th>
+                <th>Company name</th>
+                <th>Website</th>
+                <th>Contact name</th>
+                <th>Job title</th>
+                <th>Location</th>
+                <th>LinkedIn URL</th>
+              </tr>
+            </thead>
+            <tbody id="inst-table-body"></tbody>
+          </table>
+        </div>
+        <div id="inst-pagination" class="lf-pagination" hidden>
+          <span id="inst-page-summary"></span>
+          <div>
+            <button id="inst-previous-page" type="button" class="lf-page-button">Previous</button>
+            <button id="inst-next-page" type="button" class="lf-page-button">Next</button>
+          </div>
+        </div>
+        <p class="lf-data-note">Instantly SuperSearch preview does not return email addresses.</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="lf-toast" class="lf-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/lead-finder.js" defer></script>
+</body>
+</html>
