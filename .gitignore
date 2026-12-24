@@ -1,8 +1,22 @@
+# Dependencies
 node_modules/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
+# Logs
 *.log
+
+# Build outputs & TypeScript incremental cache
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# Test coverage
+coverage/
 
 # Local runtime data & credentials
 /data/*.json
@@ -12,4 +26,9 @@ node_modules/
 
 # Automatic database backups
 /backups/
-*.sql
+/backups/*.sql
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
