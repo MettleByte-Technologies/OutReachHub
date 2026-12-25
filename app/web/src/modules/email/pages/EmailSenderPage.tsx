@@ -163,7 +163,7 @@ export function EmailSenderPage() {
       ? subject.trim().length > 0 && bodyPlainText.length > 0
       : currentMode === 'sequence'
         ? seqName.trim().length > 0 &&
-          seqSteps.every((s) => s.subject.trim().length > 0 && s.body.trim().length > 0)
+        seqSteps.every((s) => s.subject.trim().length > 0 && s.body.trim().length > 0)
         : false;
 
   const allReady = hasApiKey && hasFromEmail && hasRecipients && hasMode && hasMessage;
@@ -237,7 +237,7 @@ export function EmailSenderPage() {
       </div>
 
       <form id="emailForm" onSubmit={handleSubmit}>
-        <div className="email-compose-grid">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
           {/* Left Column */}
           <div>
             {/* Card 1: Sender */}
@@ -249,42 +249,42 @@ export function EmailSenderPage() {
                 </p>
               </div>
 
-              <div className="hub-form-group">
-                <label htmlFor="apiKey" className="hub-label">
-                  Resend API key
-                </label>
-                <div className="input-with-icon">
-                  <input
-                    id="apiKey"
-                    type={showApiKey ? 'text' : 'password'}
-                    className="hub-input"
-                    placeholder="re_xxxxxxxxxxxxxxxxx"
-                    autoComplete="off"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="eye-btn"
-                    onClick={() => setShowApiKey((v) => !v)}
-                    aria-label="Toggle API key visibility"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
-                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                      <path
-                        fillRule="evenodd"
-                        d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
-                  </button>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label htmlFor="apiKey" className="hub-label">
+                    Resend API key
+                  </label>
+                  <div className="relative flex items-center">
+                    <input
+                      id="apiKey"
+                      type={showApiKey ? 'text' : 'password'}
+                      className="hub-input pr-10"
+                      placeholder="re_xxxxxxxxxxxxxxxxx"
+                      autoComplete="off"
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer bg-transparent border-0 p-1 flex items-center justify-center"
+                      onClick={() => setShowApiKey((v) => !v)}
+                      aria-label="Toggle API key visibility"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                        <path
+                          fillRule="evenodd"
+                          d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
+                          clipRule="evenodd"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <span className="hub-hint">
+                    Used only for this send. Never stored on the server.
+                  </span>
                 </div>
-                <span className="hub-hint">
-                  Used only for this send. Never stored on the server.
-                </span>
-              </div>
 
-              <div className="hub-form-grid-2">
                 <div className="hub-form-group" style={{ marginBottom: 0 }}>
                   <label htmlFor="fromEmail" className="hub-label">
                     From email
@@ -298,19 +298,20 @@ export function EmailSenderPage() {
                     onChange={(e) => setFromEmail(e.target.value)}
                   />
                 </div>
-                <div className="hub-form-group" style={{ marginBottom: 0 }}>
-                  <label htmlFor="fromName" className="hub-label">
-                    Display name (optional)
-                  </label>
-                  <input
-                    id="fromName"
-                    type="text"
-                    className="hub-input"
-                    placeholder="MettleByte Technologies"
-                    value={fromName}
-                    onChange={(e) => setFromName(e.target.value)}
-                  />
-                </div>
+              </div>
+
+              <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                <label htmlFor="fromName" className="hub-label">
+                  Display name
+                </label>
+                <input
+                  id="fromName"
+                  type="text"
+                  className="hub-input"
+                  placeholder="MettleByte Technologies"
+                  value={fromName}
+                  onChange={(e) => setFromName(e.target.value)}
+                />
               </div>
             </section>
 
@@ -346,7 +347,10 @@ export function EmailSenderPage() {
                 <div>
                   <label
                     htmlFor="excelFile"
-                    className={`dropzone ${isDragOver ? 'dragover' : ''}`}
+                    className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed px-6 py-8 text-center cursor-pointer transition-all ${isDragOver
+                        ? 'border-primary bg-primary/10'
+                        : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'
+                      }`}
                     onDragEnter={(e) => {
                       e.preventDefault();
                       setIsDragOver(true);
@@ -363,17 +367,35 @@ export function EmailSenderPage() {
                       id="excelFile"
                       type="file"
                       accept=".xlsx,.xls,.csv"
-                      style={{ display: 'none' }}
+                      className="hidden"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) void processFile(file);
                       }}
                     />
-                    <span className="dropzone-icon">📁</span>
-                    <span className="dropzone-text">
-                      <strong>Click to choose</strong> or drag &amp; drop a file
+                    <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
+                      <svg
+                        width="22"
+                        height="22"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                      </svg>
+                    </div>
+                    <span className="text-sm text-slate-700">
+                      <span className="font-semibold text-primary">Click to choose</span> or drag
+                      &amp; drop a file
                     </span>
-                    <span className="dropzone-sub">.xlsx, .xls or .csv</span>
+                    <span className="text-xs text-slate-500 mt-1">
+                      Supports .xlsx, .xls, or .csv
+                    </span>
                   </label>
 
                   {uploadedFileName && (
@@ -852,13 +874,12 @@ export function EmailSenderPage() {
                       <td>{r.email}</td>
                       <td>
                         <span
-                          className={`badge ${
-                            r.status === 'sent'
+                          className={`badge ${r.status === 'sent'
                               ? 'opened'
                               : r.status === 'skipped'
                                 ? 'pending'
                                 : 'complained'
-                          }`}
+                            }`}
                         >
                           {r.status}
                         </span>

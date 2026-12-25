@@ -97,7 +97,7 @@ export function HomePage() {
         className="home-hero-greeting"
         style={{
           display: 'flex',
-          alignItems: 'flex-end',
+          alignItems: 'center',
           justifyContent: 'space-between',
           gap: '16px',
           flexWrap: 'wrap',

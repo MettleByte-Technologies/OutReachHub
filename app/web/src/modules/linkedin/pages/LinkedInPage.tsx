@@ -580,9 +580,25 @@ export function LinkedInPage() {
                     : 'Click to choose or drag & drop .xlsx or .csv'}
                 </span>
                 <span className="hub-dropzone-hint">Rows already marked Sent are ignored</span>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '14px' }}>
+                  <button
+                    id="import-btn"
+                    type="submit"
+                    className="btn-primary btn-linkedin"
+                    disabled={!selectedFile || importing}
+                  >
+                    {importing ? 'Importing…' : 'Import profiles'}
+                  </button>
+                  {importMsg && (
+                    <p id="message" style={{ margin: 0, fontSize: '13.5px', color: 'var(--brand)', fontWeight: 500 }}>
+                      {importMsg}
+                    </p>
+                  )}
+                </div>
               </label>
 
-              <div className="hub-form-group" style={{ marginTop: '16px' }}>
+              <div className="hub-form-group" style={{ marginTop: '16px', marginBottom: 0 }}>
                 <label htmlFor="company-message-input" className="hub-label">
                   Company message (optional)
                 </label>
@@ -593,22 +609,6 @@ export function LinkedInPage() {
                   value={companyMessage}
                   onChange={(e) => setCompanyMessage(e.target.value)}
                 />
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-                <button
-                  id="import-btn"
-                  type="submit"
-                  className="btn-primary btn-linkedin"
-                  disabled={!selectedFile || importing}
-                >
-                  {importing ? 'Importing…' : 'Import profiles'}
-                </button>
-                {importMsg && (
-                  <p id="message" style={{ margin: 0, fontSize: '13.5px', color: 'var(--brand)', fontWeight: 500 }}>
-                    {importMsg}
-                  </p>
-                )}
               </div>
             </form>
           </section>
@@ -622,31 +622,44 @@ export function LinkedInPage() {
               </p>
             </div>
 
-            <div className="li-auto-bar">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5">
+              <div className="flex flex-wrap items-center gap-3">
                 <span
-                  className={`badge-auto ${
-                    automation.isRunning ? (isPausedSafe ? 'paused' : 'running') : 'stopped'
+                  className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
+                    automation.isRunning
+                      ? isPausedSafe
+                        ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : 'bg-slate-100 text-slate-600 border border-slate-200'
                   }`}
                 >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      automation.isRunning
+                        ? isPausedSafe
+                          ? 'bg-amber-500'
+                          : 'bg-emerald-500 animate-pulse'
+                        : 'bg-slate-400'
+                    }`}
+                  />
                   {automation.isRunning
                     ? isPausedSafe
-                      ? '⏳ Paused (Safe limits)'
-                      : '🟢 Currently automation is running'
-                    : '● Stopped'}
+                      ? 'Paused (Safe limits)'
+                      : 'Automation running'
+                    : 'Stopped'}
                 </span>
 
                 {(automation.isRunning || autoCountdownStr) && (
-                  <span id="next-send-box" style={{ fontSize: '13px', color: 'var(--mute)' }}>
-                    ⏱ Next send in:{' '}
-                    <strong id="auto-countdown" style={{ color: 'var(--ink)' }}>
+                  <span id="next-send-box" className="text-xs text-slate-500">
+                    Next send in:{' '}
+                    <strong id="auto-countdown" className="font-semibold text-slate-800">
                       {autoCountdownStr || 'Ready'}
                     </strong>
                   </span>
                 )}
               </div>
 
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div className="flex items-center gap-2">
                 {!automation.isRunning ? (
                   <button
                     type="button"
@@ -677,7 +690,7 @@ export function LinkedInPage() {
               </div>
             </div>
 
-            <p id="cooldown" style={{ margin: '12px 0 0', fontSize: '12.5px', color: 'var(--mute)' }}>
+            <p id="cooldown" className="mt-3 mb-0 text-xs text-slate-500">
               {manualCooldownStr && manualCooldownStr !== 'Sending now…'
                 ? `Next manual request available in ${manualCooldownStr}.`
                 : 'System ready. Requests can be sent now.'}
@@ -686,23 +699,48 @@ export function LinkedInPage() {
 
           {/* Card 3: Active Queue */}
           <section className="hub-card">
-            <div
-              className="hub-card-header"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '12px',
-              }}
-            >
+            <div className="hub-card-header flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="hub-card-title">Active queue</h2>
-                <p className="hub-card-subtitle">
-                  Pending and recently processed LinkedIn requests.
-                </p>
               </div>
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                <input
+                  id="li-queue-search"
+                  type="text"
+                  className="hub-input"
+                  style={{ width: '200px', minWidth: '160px' }}
+                  placeholder="Search name or profile..."
+                  value={qSearch}
+                  onChange={(e) => setQSearch(e.target.value)}
+                />
+                <select
+                  id="li-queue-status-filter"
+                  className="hub-select"
+                  style={{ width: 'auto', minWidth: '140px' }}
+                  value={qStatus}
+                  onChange={(e) => setQStatus(e.target.value)}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Request Sent">Request Sent</option>
+                  <option value="Sent">Sent</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Replied">Replied</option>
+                </select>
+                <select
+                  id="li-queue-source-filter"
+                  className="hub-select"
+                  style={{ width: 'auto', minWidth: '140px' }}
+                  value={qSource}
+                  onChange={(e) => setQSource(e.target.value)}
+                >
+                  <option value="all">All Sources</option>
+                  {queueSources.map((src) => (
+                    <option key={src} value={src}>
+                      {src}
+                    </option>
+                  ))}
+                </select>
                 {requests.length > 0 && (
                   <button
                     type="button"
@@ -736,47 +774,6 @@ export function LinkedInPage() {
                   </button>
                 )}
               </div>
-            </div>
-
-            {/* Toolbar Filters */}
-            <div className="li-filter-bar" style={{ marginBottom: '16px' }}>
-              <input
-                id="li-queue-search"
-                type="text"
-                className="hub-input"
-                placeholder="Search name or profile..."
-                value={qSearch}
-                onChange={(e) => setQSearch(e.target.value)}
-                style={{ flex: '1 1 220px' }}
-              />
-              <select
-                id="li-queue-status-filter"
-                className="hub-select"
-                style={{ width: 'auto', minWidth: '150px' }}
-                value={qStatus}
-                onChange={(e) => setQStatus(e.target.value)}
-              >
-                <option value="all">All Statuses</option>
-                <option value="Pending">Pending</option>
-                <option value="Request Sent">Request Sent</option>
-                <option value="Sent">Sent</option>
-                <option value="Accepted">Accepted</option>
-                <option value="Replied">Replied</option>
-              </select>
-              <select
-                id="li-queue-source-filter"
-                className="hub-select"
-                style={{ width: 'auto', minWidth: '150px' }}
-                value={qSource}
-                onChange={(e) => setQSource(e.target.value)}
-              >
-                <option value="all">All Sources</option>
-                {queueSources.map((src) => (
-                  <option key={src} value={src}>
-                    {src}
-                  </option>
-                ))}
-              </select>
             </div>
 
             {filteredQueue.length > 0 ? (

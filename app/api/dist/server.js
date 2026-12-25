@@ -7,6 +7,7 @@ import { env } from './config/env.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { createRequireAuth } from './middlewares/requireAuth.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
+import { AuthService } from './modules/auth/auth.service.js';
 import { AuthStore } from './modules/auth/auth.store.js';
 import { createEmailRouter } from './modules/email/email.routes.js';
 import { timing } from './modules/email/email.service.js';
@@ -15,6 +16,8 @@ import { createLeadFinderRouter } from './modules/lead-finder/lead-finder.routes
 import { createLeadsRouter } from './modules/leads/leads.routes.js';
 import { OutreachHistoryStore, RequestStore } from './modules/linkedin/linkedin.repo.js';
 import { createLinkedInRouter } from './modules/linkedin/linkedin.routes.js';
+import { createLinkedInService } from './modules/linkedin/linkedin.service.js';
+import { createUnipileClient } from './modules/linkedin/unipile.client.js';
 import { createOnboardingRouter } from './modules/onboarding/onboarding.routes.js';
 import { createTrackingRouter } from './modules/tracking/tracking.routes.js';
 const __filename = fileURLToPath(import.meta.url);
@@ -22,7 +25,8 @@ const __dirname = path.dirname(__filename);
 export function createApp() {
     const app = express();
     const authStore = new AuthStore();
-    const requireAuth = createRequireAuth(authStore);
+    const authService = new AuthService(authStore);
+    const requireAuth = createRequireAuth(authService);
     const linkedinRequestStore = new RequestStore();
     const linkedinHistoryStore = new OutreachHistoryStore();
     const corsOptions = {
@@ -58,7 +62,7 @@ export function createApp() {
             uptime: process.uptime(),
         });
     });
-    app.use('/api/auth', createAuthRouter({ authStore }));
+    app.use('/api/auth', createAuthRouter({ authStore, authService, requireAuth }));
     app.use('/api/faq', createFaqRouter());
     // Protected Domain Feature APIs
     app.use('/api', createTrackingRouter({ requireAuth }));
@@ -73,8 +77,13 @@ export function createApp() {
         linkedinHistoryStore,
     }));
     const leadsApiRouter = Router();
+    const linkedinService = createLinkedInService({
+        store: linkedinRequestStore,
+        historyStore: linkedinHistoryStore,
+        unipileClient: createUnipileClient(),
+    });
     leadsApiRouter.use(createLeadsRouter());
-    leadsApiRouter.use(createLeadFinderRouter());
+    leadsApiRouter.use(createLeadFinderRouter({ linkedinService }));
     app.use('/api/leads', requireAuth, leadsApiRouter);
     // Serve built React SPA from app/web/dist when available
     const webDistDir = path.resolve(__dirname, '../../web/dist');

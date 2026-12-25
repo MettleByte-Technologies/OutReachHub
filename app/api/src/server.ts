@@ -16,6 +16,8 @@ import { createLeadFinderRouter } from './modules/lead-finder/lead-finder.routes
 import { createLeadsRouter } from './modules/leads/leads.routes.js';
 import { OutreachHistoryStore, RequestStore } from './modules/linkedin/linkedin.repo.js';
 import { createLinkedInRouter } from './modules/linkedin/linkedin.routes.js';
+import { createLinkedInService } from './modules/linkedin/linkedin.service.js';
+import { createUnipileClient } from './modules/linkedin/unipile.client.js';
 import { createOnboardingRouter } from './modules/onboarding/onboarding.routes.js';
 import { createTrackingRouter } from './modules/tracking/tracking.routes.js';
 
@@ -95,8 +97,13 @@ export function createApp() {
   );
 
   const leadsApiRouter = Router();
+  const linkedinService = createLinkedInService({
+    store: linkedinRequestStore,
+    historyStore: linkedinHistoryStore,
+    unipileClient: createUnipileClient(),
+  });
   leadsApiRouter.use(createLeadsRouter());
-  leadsApiRouter.use(createLeadFinderRouter());
+  leadsApiRouter.use(createLeadFinderRouter({ linkedinService }));
   app.use('/api/leads', requireAuth, leadsApiRouter);
 
   // Serve built React SPA from app/web/dist when available

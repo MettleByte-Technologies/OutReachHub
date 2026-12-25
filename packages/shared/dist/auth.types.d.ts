@@ -31,7 +31,19 @@ export interface ResetPasswordRequest {
     token: string;
     newPassword: string;
 }
-export interface AuthResponse {
-    user: User;
-    session?: Session;
+export interface AuthUser extends User {
+    onboardingSeenAt?: string | null;
+    onboardingDismissedAt?: string | null;
+}
+export interface LoginResponse {
+    message?: string;
+    firstLoginOnboarding?: boolean;
+    user: AuthUser;
+    token?: string;
+}
+export interface MeResponse {
+    user: AuthUser;
+}
+export interface MessageResponse {
+    message: string;
 }

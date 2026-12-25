@@ -35,6 +35,25 @@ export interface LeadFinderRow {
   jobTitle?: string;
   businessEmail?: string;
   linkedinUrl?: string;
+  source?: 'clay' | 'instantly' | 'linkedin';
+}
+
+export interface UnifiedSearchStep {
+  provider: 'clay' | 'instantly' | 'linkedin';
+  status: 'completed' | 'skipped' | 'failed';
+  count: number;
+  message?: string;
+}
+
+export interface UnifiedSearchCriteria extends ClaySearchCriteria {
+  linkedinUrl?: string;
+}
+
+export interface UnifiedSearchResponse {
+  searchId: string;
+  total: number;
+  leads: LeadFinderRow[];
+  steps: UnifiedSearchStep[];
 }
 
 export interface ClaySearchResponse {
@@ -93,5 +112,29 @@ export function exportInstantlyLeads(
   }
   return apiClient.download(
     `/api/leads/instantly/search/${encodeURIComponent(searchId)}/export`
+  );
+}
+
+export function searchUnifiedLeads(
+  criteria: UnifiedSearchCriteria
+): Promise<UnifiedSearchResponse> {
+  return apiClient.post<UnifiedSearchResponse>('/api/leads/unified/search', criteria);
+}
+
+export function exportUnifiedLeads(
+  searchId: string,
+  selectedIds?: string[]
+): Promise<{ blob: Blob; filename: string | null }> {
+  if (selectedIds && selectedIds.length > 0) {
+    return apiClient.download(
+      `/api/leads/unified/search/${encodeURIComponent(searchId)}/export`,
+      {
+        method: 'POST',
+        body: { selectedIds },
+      }
+    );
+  }
+  return apiClient.download(
+    `/api/leads/unified/search/${encodeURIComponent(searchId)}/export`
   );
 }

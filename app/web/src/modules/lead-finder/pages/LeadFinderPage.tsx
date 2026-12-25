@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import {
   queueLinkedInLeads,
   searchLinkedInLeads,
   type LinkedInLeadSearchItem,
 } from '@/modules/linkedin/linkedin.api';
 import {
-  exportClayLeads,
   exportInstantlyLeads,
+  exportUnifiedLeads,
   getClayIndustries,
-  searchClayLeads,
   searchInstantlyLeads,
+  searchUnifiedLeads,
   type LeadFinderRow,
 } from '../lead-finder.api';
 
@@ -38,6 +37,14 @@ const JOB_TITLE_SUGGESTIONS = [
   'Sales Manager',
 ];
 
+const CLAY_COUNTRIES = [
+  'United States',
+  'United Kingdom',
+  'Canada',
+  'Australia',
+  'India',
+];
+
 const INSTANTLY_INDUSTRIES = [
   'Software & Internet',
   'Marketing & Advertising',
@@ -58,19 +65,8 @@ const INSTANTLY_EMPLOYEES = ['1 - 10', '11 - 50', '51 - 200', '201 - 500', '501 
 const INSTANTLY_LEVELS = ['C-Level', 'VP', 'Director', 'Manager', 'Partner', 'Staff', 'Entry'];
 const INSTANTLY_DEPTS = ['Sales', 'Marketing', 'Engineering', 'Operations', 'Finance', 'Support'];
 
-function parseTabParam(raw: string | null): ActiveTab {
-  if (!raw) return 'tab-linkedin';
-  const v = raw.toLowerCase();
-  if (v === 'clay' || v === 'tab-clay') return 'tab-clay';
-  if (v === 'instantly' || v === 'tab-instantly') return 'tab-instantly';
-  return 'tab-linkedin';
-}
-
 export function LeadFinderPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState<ActiveTab>(() =>
-    parseTabParam(searchParams.get('tab'))
-  );
+  const [activeTab] = useState<ActiveTab>('tab-clay');
 
   // Toast
   const [toast, setToast] = useState<string | null>(null);
@@ -98,6 +94,7 @@ export function LeadFinderPage() {
   const [clayCompanyTypes, setClayCompanyTypes] = useState<string[]>([]);
   const [clayJobTitles, setClayJobTitles] = useState<string[]>([]);
   const [clayJobInput, setClayJobInput] = useState('');
+  const [showJobSuggestions, setShowJobSuggestions] = useState(false);
   const [clayMinEmp, setClayMinEmp] = useState('');
   const [clayMaxEmp, setClayMaxEmp] = useState('');
   const [clayLimit, setClayLimit] = useState(25);
@@ -134,15 +131,6 @@ export function LeadFinderPage() {
       .then((res) => setClayIndustryList(res.industries || []))
       .catch(() => {});
   }, []);
-
-  const switchTab = (tab: ActiveTab) => {
-    setActiveTab(tab);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('tab', tab);
-      return next;
-    });
-  };
 
   // ── LinkedIn Handlers ──
   const handleLiSearch = async (e?: FormEvent, cursor?: string | null) => {
@@ -251,7 +239,7 @@ export function LeadFinderPage() {
     setClayLoading(true);
     setClayError(null);
     try {
-      const res = await searchClayLeads({
+      const res = await searchUnifiedLeads({
         country: clayCountry.trim() || undefined,
         industries: clayIndustries.length ? clayIndustries : undefined,
         companyTypes: clayCompanyTypes.length ? clayCompanyTypes : undefined,
@@ -268,7 +256,7 @@ export function LeadFinderPage() {
       setClayResIndustry('all');
       setClayResCountry('all');
     } catch (err) {
-      setClayError(err instanceof Error ? err.message : 'Clay search failed.');
+      setClayError(err instanceof Error ? err.message : 'Lead search failed.');
     } finally {
       setClayLoading(false);
     }
@@ -298,9 +286,6 @@ export function LeadFinderPage() {
 
   const clayTotalPages = Math.max(1, Math.ceil(filteredClayResults.length / 10));
   const clayPaged = filteredClayResults.slice((clayPage - 1) * 10, clayPage * 10);
-
-  const clayHasCol = (key: keyof LeadFinderRow) =>
-    filteredClayResults.some((r) => Boolean(r[key]));
 
   // ── Instantly Handlers ──
   const toggleMulti = (arr: string[], setArr: (v: string[]) => void, val: string) => {
@@ -363,28 +348,13 @@ export function LeadFinderPage() {
         </p>
       </div>
 
-      {/* Subtabs */}
+      {/* Single Unified Tab */}
       <div className="hub-tabs">
         <button
           type="button"
-          className={`hub-tab-btn tab-find ${activeTab === 'tab-linkedin' ? 'active' : ''}`}
-          onClick={() => switchTab('tab-linkedin')}
+          className="hub-tab-btn tab-find active"
         >
-          Get lead from LinkedIn
-        </button>
-        <button
-          type="button"
-          className={`hub-tab-btn tab-find ${activeTab === 'tab-clay' ? 'active' : ''}`}
-          onClick={() => switchTab('tab-clay')}
-        >
-          Clay Lead Finder
-        </button>
-        <button
-          type="button"
-          className={`hub-tab-btn tab-find ${activeTab === 'tab-instantly' ? 'active' : ''}`}
-          onClick={() => switchTab('tab-instantly')}
-        >
-          Instantly Lead Finder
+          Lead Finder
         </button>
       </div>
 
@@ -406,20 +376,19 @@ export function LeadFinderPage() {
             )}
 
             <form onSubmit={(e) => void handleLiSearch(e, null)}>
-              <div className="hub-form-group">
-                <label className="hub-label">LinkedIn search URL</label>
-                <input
-                  type="url"
-                  className="hub-input"
-                  placeholder="https://www.linkedin.com/search/results/people/?keywords=..."
-                  value={liUrl}
-                  onChange={(e) => setLiUrl(e.target.value)}
-                  required
-                />
-              </div>
-
-              <div className="hub-form-grid-2">
-                <div className="hub-form-group">
+              <div className="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr] gap-4 mb-4">
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">LinkedIn search URL</label>
+                  <input
+                    type="url"
+                    className="hub-input"
+                    placeholder="https://www.linkedin.com/search/results/people/?keywords=..."
+                    value={liUrl}
+                    onChange={(e) => setLiUrl(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
                   <label className="hub-label">Search type</label>
                   <select
                     className="hub-select"
@@ -432,7 +401,7 @@ export function LeadFinderPage() {
                     <option value="jobs">Jobs</option>
                   </select>
                 </div>
-                <div className="hub-form-group">
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
                   <label className="hub-label">Max leads</label>
                   <input
                     type="number"
@@ -583,10 +552,9 @@ export function LeadFinderPage() {
         <div id="tab-clay">
           <div className="lf-card">
             <div className="lf-card-heading">
-              <div className="lf-card-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="m21 21-4.35-4.35" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
                 </svg>
               </div>
               <div>
@@ -602,19 +570,215 @@ export function LeadFinderPage() {
             )}
 
             <form onSubmit={handleClaySubmit}>
-              <div className="lf-form-grid">
-                <div className="hub-form-group">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                {/* Row 1 Left: Country */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
                   <label className="hub-label">Country</label>
-                  <input
-                    type="text"
-                    className="hub-input"
-                    placeholder="e.g., United States, United Kingdom"
+                  <select
+                    className="hub-select"
                     value={clayCountry}
                     onChange={(e) => setClayCountry(e.target.value)}
-                  />
+                  >
+                    <option value="">Any country</option>
+                    {CLAY_COUNTRIES.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="hub-hint">
+                    Filters by the company&apos;s country.
+                  </span>
                 </div>
 
-                <div className="hub-form-group">
+                {/* Row 1 Right: Industry */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Industry</label>
+                  <div className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+                    {clayIndustries.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-1.5">
+                        {clayIndustries.map((ind) => (
+                          <span
+                            key={ind}
+                            className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium"
+                          >
+                            {ind}
+                            <button
+                              type="button"
+                              className="hover:text-slate-900 cursor-pointer bg-transparent border-0 p-0 leading-none"
+                              onClick={() =>
+                                setClayIndustries((prev) => prev.filter((x) => x !== ind))
+                              }
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        list="clay-industries-datalist"
+                        className="w-full border-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none py-1"
+                        style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
+                        placeholder={
+                          clayIndustryList.length > 0
+                            ? 'Type or pick an industry...'
+                            : 'Enter an industry (up to 10)...'
+                        }
+                        value={clayIndustryInput}
+                        onChange={(e) => setClayIndustryInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addClayIndustry();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-md bg-primary/10 text-primary hover:bg-primary/20 px-2.5 py-1 text-xs font-semibold cursor-pointer border-0 transition-colors"
+                        onClick={addClayIndustry}
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                  <datalist id="clay-industries-datalist">
+                    {clayIndustryList.map((ind) => (
+                      <option key={ind} value={ind} />
+                    ))}
+                  </datalist>
+                  <span className="hub-hint">
+                    Add up to 10 industries to narrow your company search.
+                  </span>
+                </div>
+
+                {/* Row 2 Left: Company type */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Company type</label>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                    {CLAY_COMPANY_TYPES.map((ct) => (
+                      <label key={ct} className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-slate-300 text-primary accent-primary cursor-pointer"
+                          checked={clayCompanyTypes.includes(ct)}
+                          onChange={() => toggleMulti(clayCompanyTypes, setClayCompanyTypes, ct)}
+                        />
+                        <span>{ct}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 2 Right: Company size */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">
+                    Company size <span className="font-normal text-slate-400">(employees)</span>
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="number"
+                      className="hub-input"
+                      placeholder="Min"
+                      value={clayMinEmp}
+                      onChange={(e) => setClayMinEmp(e.target.value)}
+                    />
+                    <span className="text-sm text-slate-400 shrink-0">to</span>
+                    <input
+                      type="number"
+                      className="hub-input"
+                      placeholder="Max"
+                      value={clayMaxEmp}
+                      onChange={(e) => setClayMaxEmp(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Row 3 Left: Job titles */}
+                <div className="hub-form-group relative" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Job titles</label>
+                  <div className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
+                    {clayJobTitles.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mb-1.5">
+                        {clayJobTitles.map((t) => (
+                          <span
+                            key={t}
+                            className="inline-flex items-center gap-1 rounded-md bg-primary/10 text-primary px-2 py-0.5 text-xs font-medium"
+                          >
+                            {t}
+                            <button
+                              type="button"
+                              className="hover:text-slate-900 cursor-pointer bg-transparent border-0 p-0 leading-none"
+                              onClick={() =>
+                                setClayJobTitles((prev) => prev.filter((x) => x !== t))
+                              }
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        className="w-full border-0 bg-transparent text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none py-1"
+                        style={{ border: 'none', outline: 'none', boxShadow: 'none' }}
+                        placeholder="Add a job title"
+                        value={clayJobInput}
+                        onFocus={() => setShowJobSuggestions(true)}
+                        onBlur={() => setTimeout(() => setShowJobSuggestions(false), 150)}
+                        onChange={(e) => setClayJobInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            addClayJobTitle();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="text-slate-400 hover:text-slate-600 bg-transparent border-0 p-1 cursor-pointer text-xs"
+                        aria-label="Toggle job title suggestions"
+                        onClick={() => setShowJobSuggestions((v) => !v)}
+                      >
+                        ▼
+                      </button>
+                      <button
+                        type="button"
+                        className="shrink-0 rounded-md bg-primary/10 text-primary hover:bg-primary/20 px-2.5 py-1 text-xs font-semibold cursor-pointer border-0 transition-colors"
+                        onClick={addClayJobTitle}
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
+                  {showJobSuggestions && (
+                    <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg">
+                      {JOB_TITLE_SUGGESTIONS.filter((t) => !clayJobTitles.includes(t)).map((t) => (
+                        <button
+                          key={t}
+                          type="button"
+                          className="block w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-primary/5 hover:text-primary bg-transparent border-0 cursor-pointer"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setClayJobTitles((prev) => (prev.includes(t) ? prev : [...prev, t]));
+                            setShowJobSuggestions(false);
+                          }}
+                        >
+                          {t}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <span className="hub-hint">Choose a suggestion or enter your own.</span>
+                </div>
+
+                {/* Row 3 Right: Number of leads */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
                   <label className="hub-label">Number of leads</label>
                   <select
                     className="hub-select"
@@ -626,145 +790,21 @@ export function LeadFinderPage() {
                     <option value={50}>50 leads</option>
                   </select>
                 </div>
-
-                <div className="hub-form-group">
-                  <label className="hub-label">Industry (up to 10)</label>
-                  <div className="lf-tag-editor">
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <input
-                        type="text"
-                        list="clay-industries-datalist"
-                        className="hub-input"
-                        placeholder="Type or pick an industry"
-                        value={clayIndustryInput}
-                        onChange={(e) => setClayIndustryInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            addClayIndustry();
-                          }
-                        }}
-                      />
-                      <button type="button" className="btn-secondary" onClick={addClayIndustry}>
-                        Add
-                      </button>
-                    </div>
-                    <datalist id="clay-industries-datalist">
-                      {clayIndustryList.map((ind) => (
-                        <option key={ind} value={ind} />
-                      ))}
-                    </datalist>
-                    {clayIndustries.length > 0 && (
-                      <div className="lf-tags-list">
-                        {clayIndustries.map((ind) => (
-                          <span key={ind} className="lf-tag">
-                            {ind}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setClayIndustries((prev) => prev.filter((x) => x !== ind))
-                              }
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="hub-form-group">
-                  <label className="hub-label">Job titles</label>
-                  <div className="lf-tag-editor">
-                    <div style={{ display: 'flex', gap: '8px' }}>
-                      <input
-                        type="text"
-                        list="clay-titles-datalist"
-                        className="hub-input"
-                        placeholder="e.g., Founder, CEO"
-                        value={clayJobInput}
-                        onChange={(e) => setClayJobInput(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            addClayJobTitle();
-                          }
-                        }}
-                      />
-                      <button type="button" className="btn-secondary" onClick={addClayJobTitle}>
-                        Add
-                      </button>
-                    </div>
-                    <datalist id="clay-titles-datalist">
-                      {JOB_TITLE_SUGGESTIONS.map((t) => (
-                        <option key={t} value={t} />
-                      ))}
-                    </datalist>
-                    {clayJobTitles.length > 0 && (
-                      <div className="lf-tags-list">
-                        {clayJobTitles.map((t) => (
-                          <span key={t} className="lf-tag">
-                            {t}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setClayJobTitles((prev) => prev.filter((x) => x !== t))
-                              }
-                            >
-                              ×
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="hub-form-group">
-                  <label className="hub-label">Min employees</label>
-                  <input
-                    type="number"
-                    className="hub-input"
-                    placeholder="e.g., 10"
-                    value={clayMinEmp}
-                    onChange={(e) => setClayMinEmp(e.target.value)}
-                  />
-                </div>
-
-                <div className="hub-form-group">
-                  <label className="hub-label">Max employees</label>
-                  <input
-                    type="number"
-                    className="hub-input"
-                    placeholder="e.g., 500"
-                    value={clayMaxEmp}
-                    onChange={(e) => setClayMaxEmp(e.target.value)}
-                  />
-                </div>
               </div>
 
-              <div className="hub-form-group" style={{ marginTop: '8px' }}>
-                <label className="hub-label">Company type</label>
-                <div className="lf-checkbox-grid">
-                  {CLAY_COMPANY_TYPES.map((ct) => (
-                    <label key={ct} className="lf-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={clayCompanyTypes.includes(ct)}
-                        onChange={() => toggleMulti(clayCompanyTypes, setClayCompanyTypes, ct)}
-                      />
-                      <span>{ct}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="lf-form-footer">
+              <div className="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <span className="hub-hint" style={{ margin: 0 }}>
-                  Uses your Clay workspace credits per search.
+                  Available search results and workspace quota determine the final count.
                 </span>
-                <button type="submit" className="lf-primary-button" disabled={clayLoading}>
+                <button
+                  type="submit"
+                  className="btn-primary inline-flex items-center gap-2"
+                  disabled={clayLoading}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
                   {clayLoading ? 'Finding Leads…' : 'Find Leads'}
                 </button>
               </div>
@@ -783,14 +823,14 @@ export function LeadFinderPage() {
                   type="button"
                   className="btn-secondary"
                   onClick={async () => {
-                    const { blob, filename } = await exportClayLeads(
+                    const { blob, filename } = await exportUnifiedLeads(
                       claySearchId,
                       claySelectedIds.length ? claySelectedIds : undefined
                     );
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = filename || 'clay-leads.xlsx';
+                    a.download = filename || 'leads.xlsx';
                     a.click();
                     URL.revokeObjectURL(url);
                   }}
@@ -872,16 +912,15 @@ export function LeadFinderPage() {
                       <thead>
                         <tr>
                           <th style={{ width: '36px' }} />
-                          {clayHasCol('companyName') && <th>Company name</th>}
-                          {clayHasCol('website') && <th>Website</th>}
-                          {clayHasCol('industry') && <th>Industry</th>}
-                          {clayHasCol('companyType') && <th>Company type</th>}
-                          {clayHasCol('employeeCount') && <th>Employee count / size</th>}
-                          {clayHasCol('country') && <th>Country</th>}
-                          {clayHasCol('contactName') && <th>Contact name</th>}
-                          {clayHasCol('jobTitle') && <th>Job title</th>}
-                          {clayHasCol('businessEmail') && <th>Business email</th>}
-                          {clayHasCol('linkedinUrl') && <th>LinkedIn URL</th>}
+                          <th>Contact name</th>
+                          <th>Job title</th>
+                          <th>Company name</th>
+                          <th>Website</th>
+                          <th>Industry</th>
+                          <th>Company type</th>
+                          <th>Company size</th>
+                          <th>Location / Country</th>
+                          <th>LinkedIn URL</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -896,46 +935,31 @@ export function LeadFinderPage() {
                                 }
                               />
                             </td>
-                            {clayHasCol('companyName') && <td>{r.companyName || '—'}</td>}
-                            {clayHasCol('website') && (
-                              <td>
-                                {r.website ? (
-                                  <a href={r.website} target="_blank" rel="noopener noreferrer" className="profile-link">
-                                    {r.website}
-                                  </a>
-                                ) : (
-                                  '—'
-                                )}
-                              </td>
-                            )}
-                            {clayHasCol('industry') && <td>{r.industry || '—'}</td>}
-                            {clayHasCol('companyType') && <td>{r.companyType || '—'}</td>}
-                            {clayHasCol('employeeCount') && <td>{r.employeeCount || '—'}</td>}
-                            {clayHasCol('country') && <td>{r.country || '—'}</td>}
-                            {clayHasCol('contactName') && <td>{r.contactName || '—'}</td>}
-                            {clayHasCol('jobTitle') && <td>{r.jobTitle || '—'}</td>}
-                            {clayHasCol('businessEmail') && (
-                              <td>
-                                {r.businessEmail ? (
-                                  <a href={`mailto:${r.businessEmail}`} className="profile-link">
-                                    {r.businessEmail}
-                                  </a>
-                                ) : (
-                                  '—'
-                                )}
-                              </td>
-                            )}
-                            {clayHasCol('linkedinUrl') && (
-                              <td>
-                                {r.linkedinUrl ? (
-                                  <a href={r.linkedinUrl} target="_blank" rel="noopener noreferrer" className="profile-link">
-                                    Open profile
-                                  </a>
-                                ) : (
-                                  '—'
-                                )}
-                              </td>
-                            )}
+                            <td>{r.contactName || '—'}</td>
+                            <td>{r.jobTitle || '—'}</td>
+                            <td>{r.companyName || '—'}</td>
+                            <td>
+                              {r.website ? (
+                                <a href={r.website} target="_blank" rel="noopener noreferrer" className="profile-link">
+                                  {r.website}
+                                </a>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                            <td>{r.industry || '—'}</td>
+                            <td>{r.companyType || '—'}</td>
+                            <td>{r.employeeCount || '—'}</td>
+                            <td>{r.location || r.country || '—'}</td>
+                            <td>
+                              {r.linkedinUrl ? (
+                                <a href={r.linkedinUrl} target="_blank" rel="noopener noreferrer" className="profile-link">
+                                  Open profile
+                                </a>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -971,7 +995,7 @@ export function LeadFinderPage() {
               )}
 
               <p className="lf-data-note">
-                Results are enriched via Clay. Export to Excel to keep a permanent copy.
+                Export to Excel to keep a permanent copy.
               </p>
             </div>
           )}
@@ -983,14 +1007,14 @@ export function LeadFinderPage() {
         <div id="tab-instantly">
           <div className="lf-card">
             <div className="lf-card-heading">
-              <div className="lf-card-icon">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
                 </svg>
               </div>
               <div>
-                <h2>Instantly SuperSearch</h2>
-                <p>Filter B2B decision-makers by seniority, department, and company size.</p>
+                <h2>Instantly Lead Finder</h2>
+                <p>Search Instantly SuperSearch leads using supported filters.</p>
               </div>
             </div>
 
@@ -1001,128 +1025,158 @@ export function LeadFinderPage() {
             )}
 
             <form onSubmit={handleInstSubmit}>
-              <div className="lf-form-grid">
-                <div className="hub-form-group">
-                  <label className="hub-label">Country</label>
-                  <input
-                    type="text"
-                    className="hub-input"
-                    placeholder="e.g., United States"
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+                {/* Row 1 Left: Company country */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Company country</label>
+                  <select
+                    className="hub-select"
                     value={instCountry}
                     onChange={(e) => setInstCountry(e.target.value)}
-                  />
+                  >
+                    <option value="">Any country</option>
+                    {CLAY_COUNTRIES.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="hub-hint">Filters by company location country.</span>
                 </div>
-                <div className="hub-form-group">
-                  <label className="hub-label">Job titles (comma-separated)</label>
+
+                {/* Row 1 Right: Industry */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Industry</label>
+                  <select
+                    className="hub-select"
+                    value={instIndustries[0] || ''}
+                    onChange={(e) => setInstIndustries(e.target.value ? [e.target.value] : [])}
+                  >
+                    <option value="">Any industry</option>
+                    {INSTANTLY_INDUSTRIES.map((ind) => (
+                      <option key={ind} value={ind}>
+                        {ind}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Row 2 Left: Employee count */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Employee count</label>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                    {INSTANTLY_EMPLOYEES.map((emp) => (
+                      <label key={emp} className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-slate-300 text-primary accent-primary cursor-pointer"
+                          checked={instEmployees.includes(emp)}
+                          onChange={() => toggleMulti(instEmployees, setInstEmployees, emp)}
+                        />
+                        <span>{emp}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 2 Right: Seniority level */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Seniority level</label>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                    {INSTANTLY_LEVELS.map((lvl) => (
+                      <label key={lvl} className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-slate-300 text-primary accent-primary cursor-pointer"
+                          checked={instLevels.includes(lvl)}
+                          onChange={() => toggleMulti(instLevels, setInstLevels, lvl)}
+                        />
+                        <span>{lvl}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 3 Left: Department */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Department</label>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                    {INSTANTLY_DEPTS.map((d) => (
+                      <label key={d} className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          className="h-4 w-4 rounded border-slate-300 text-primary accent-primary cursor-pointer"
+                          checked={instDepts.includes(d)}
+                          onChange={() => toggleMulti(instDepts, setInstDepts, d)}
+                        />
+                        <span>{d}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Row 3 Right: Job titles */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Job titles</label>
                   <input
                     type="text"
                     className="hub-input"
-                    placeholder="Founder, CEO, Head of Growth"
+                    placeholder="e.g. CEO, Founder (comma separated)"
                     value={instJobTitles}
                     onChange={(e) => setInstJobTitles(e.target.value)}
                   />
+                  <span className="hub-hint">Separate multiple titles with commas.</span>
                 </div>
-                <div className="hub-form-group">
-                  <label className="hub-label">Company names (comma-separated)</label>
+
+                {/* Row 4 Left: Company names */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Company names</label>
                   <input
                     type="text"
                     className="hub-input"
-                    placeholder="Acme Inc, Globex"
+                    placeholder="e.g. Stripe, OpenAI (comma separated)"
                     value={instCompanyNames}
                     onChange={(e) => setInstCompanyNames(e.target.value)}
                   />
                 </div>
-                <div className="hub-form-group">
-                  <label className="hub-label">Domains (comma-separated)</label>
+
+                {/* Row 4 Right: Company domains */}
+                <div className="hub-form-group" style={{ marginBottom: 0 }}>
+                  <label className="hub-label">Company domains</label>
                   <input
                     type="text"
                     className="hub-input"
-                    placeholder="acme.com, globex.io"
+                    placeholder="e.g. stripe.com, openai.com (comma separated)"
                     value={instDomains}
                     onChange={(e) => setInstDomains(e.target.value)}
                   />
                 </div>
               </div>
 
-              <div className="hub-form-group">
-                <label className="hub-label">Industries</label>
-                <div className="lf-checkbox-grid">
-                  {INSTANTLY_INDUSTRIES.map((ind) => (
-                    <label key={ind} className="lf-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={instIndustries.includes(ind)}
-                        onChange={() => toggleMulti(instIndustries, setInstIndustries, ind)}
-                      />
-                      <span>{ind}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hub-form-group">
-                <label className="hub-label">Employee count</label>
-                <div className="lf-checkbox-grid">
-                  {INSTANTLY_EMPLOYEES.map((emp) => (
-                    <label key={emp} className="lf-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={instEmployees.includes(emp)}
-                        onChange={() => toggleMulti(instEmployees, setInstEmployees, emp)}
-                      />
-                      <span>{emp}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hub-form-group">
-                <label className="hub-label">Seniority level</label>
-                <div className="lf-checkbox-grid">
-                  {INSTANTLY_LEVELS.map((lvl) => (
-                    <label key={lvl} className="lf-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={instLevels.includes(lvl)}
-                        onChange={() => toggleMulti(instLevels, setInstLevels, lvl)}
-                      />
-                      <span>{lvl}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hub-form-group">
-                <label className="hub-label">Department</label>
-                <div className="lf-checkbox-grid">
-                  {INSTANTLY_DEPTS.map((d) => (
-                    <label key={d} className="lf-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={instDepts.includes(d)}
-                        onChange={() => toggleMulti(instDepts, setInstDepts, d)}
-                      />
-                      <span>{d}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <label className="lf-checkbox-item" style={{ marginBottom: '12px' }}>
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer mt-4">
                 <input
                   type="checkbox"
+                  className="h-4 w-4 rounded border-slate-300 text-primary accent-primary cursor-pointer"
                   checked={instOnePerCo}
                   onChange={(e) => setInstOnePerCo(e.target.checked)}
                 />
-                <span>One lead per company</span>
+                <span>Show one lead per company</span>
               </label>
 
-              <div className="lf-form-footer">
+              <div className="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
                 <span className="hub-hint" style={{ margin: 0 }}>
-                  Instantly SuperSearch preview returns up to 50 matching leads.
+                  Instantly SuperSearch preview returns up to 50 matching leads per search.
                 </span>
-                <button type="submit" className="lf-primary-button" disabled={instLoading}>
-                  {instLoading ? 'Searching…' : 'Search Instantly'}
+                <button
+                  type="submit"
+                  className="btn-primary inline-flex items-center gap-2"
+                  disabled={instLoading}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                  {instLoading ? 'Finding Leads…' : 'Find Leads'}
                 </button>
               </div>
             </form>

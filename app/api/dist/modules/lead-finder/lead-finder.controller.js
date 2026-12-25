@@ -227,7 +227,7 @@ function makeInstantlyExportWorkbook(leads) {
     sheet.views = [{ state: 'frozen', ySplit: 1 }];
     return workbook;
 }
-export function createLeadFinderController({ clayService, instantlyService, now = () => Date.now(), }) {
+export function createLeadFinderController({ clayService, instantlyService, linkedinService, now = () => Date.now(), }) {
     const searches = new Map();
     const instantlySearches = new Map();
     function getSearch(req, res) {
@@ -440,6 +440,205 @@ export function createLeadFinderController({ clayService, instantlyService, now 
                 return res.status(400).json({ error: 'Selected leads are invalid.' });
             }
             return exportInstantlySearch(req, res, next, Array.isArray(selectedIds) ? selectedIds : []);
+        },
+        async searchUnified(req, res, next) {
+            try {
+                if (!req.user?.id)
+                    return res.status(401).json({ error: 'Authentication required. Please log in.' });
+                const userId = String(req.user.id);
+                const criteria = validateCriteria(req.body);
+                const rawBody = (req.body || {});
+                const explicitLinkedinUrl = typeof rawBody.linkedinUrl === 'string' ? rawBody.linkedinUrl.trim() : '';
+                const targetLimit = criteria.limit;
+                const steps = [];
+                const collected = [];
+                const seenKeys = new Set();
+                const addUniqueLeads = (items, source) => {
+                    let added = 0;
+                    for (const item of items) {
+                        if (collected.length >= targetLimit)
+                            break;
+                        const li = String(item.linkedinUrl || '').trim().toLowerCase().replace(/\/+$/, '');
+                        const nameCo = [item.contactName, item.companyName]
+                            .map((v) => String(v || '').trim().toLowerCase())
+                            .filter(Boolean)
+                            .join('|');
+                        const dedupeKey = li || nameCo;
+                        if (dedupeKey && seenKeys.has(dedupeKey))
+                            continue;
+                        if (dedupeKey)
+                            seenKeys.add(dedupeKey);
+                        collected.push({ ...item, source });
+                        added++;
+                    }
+                    return added;
+                };
+                // Step 1: LinkedIn
+                if (!linkedinService) {
+                    steps.push({
+                        provider: 'linkedin',
+                        status: 'skipped',
+                        count: 0,
+                        message: 'LinkedIn search service is not configured.',
+                    });
+                }
+                else {
+                    const liParams = new URLSearchParams();
+                    if (criteria.jobTitles.length > 0) {
+                        liParams.set('titleFreeText', criteria.jobTitles.join(' OR '));
+                    }
+                    const kw = [...criteria.industries, criteria.country].filter(Boolean).join(' ');
+                    if (kw) {
+                        liParams.set('keywords', kw);
+                    }
+                    const searchUrl = explicitLinkedinUrl ||
+                        (liParams.toString()
+                            ? `https://www.linkedin.com/search/results/people/?${liParams.toString()}`
+                            : '');
+                    if (!searchUrl) {
+                        steps.push({
+                            provider: 'linkedin',
+                            status: 'skipped',
+                            count: 0,
+                            message: 'No keywords or LinkedIn URL available for LinkedIn search.',
+                        });
+                    }
+                    else {
+                        try {
+                            const liRes = await linkedinService.searchLeadsFromUrl({
+                                url: searchUrl,
+                                category: 'people',
+                                maxResults: targetLimit,
+                                userId,
+                            });
+                            const titleFilters = criteria.jobTitles.map((t) => t.trim().toLowerCase()).filter(Boolean);
+                            const normalizedLi = (liRes.leads || [])
+                                .map((l, idx) => ({
+                                id: String(l.publicIdentifier || l.profileUrl || `li-${idx}`),
+                                companyName: null,
+                                website: null,
+                                industry: null,
+                                companyType: null,
+                                employeeCount: null,
+                                country: criteria.country || null,
+                                location: l.location || null,
+                                contactName: l.name || l.publicIdentifier || null,
+                                jobTitle: l.headline || null,
+                                businessEmail: null,
+                                linkedinUrl: l.profileUrl || null,
+                            }))
+                                .filter((item) => {
+                                if (titleFilters.length === 0)
+                                    return true;
+                                const title = String(item.jobTitle || '').toLowerCase();
+                                return titleFilters.some((t) => title.includes(t));
+                            });
+                            const added = addUniqueLeads(normalizedLi, 'linkedin');
+                            steps.push({ provider: 'linkedin', status: 'completed', count: added });
+                        }
+                        catch (err) {
+                            steps.push({
+                                provider: 'linkedin',
+                                status: 'failed',
+                                count: 0,
+                                message: err instanceof Error ? err.message : 'LinkedIn search failed.',
+                            });
+                        }
+                    }
+                }
+                // Step 2: Clay (only if LinkedIn returned fewer than targetLimit)
+                if (collected.length >= targetLimit) {
+                    steps.push({
+                        provider: 'clay',
+                        status: 'skipped',
+                        count: 0,
+                        message: 'Limit already reached by LinkedIn.',
+                    });
+                }
+                else {
+                    try {
+                        const clayRes = await clayService.search(criteria);
+                        const added = addUniqueLeads(clayRes.leads, 'clay');
+                        steps.push({ provider: 'clay', status: 'completed', count: added });
+                    }
+                    catch (err) {
+                        steps.push({
+                            provider: 'clay',
+                            status: 'failed',
+                            count: 0,
+                            message: err instanceof Error ? err.message : 'Clay search failed.',
+                        });
+                    }
+                }
+                // Step 3: Instantly (only if still below targetLimit)
+                if (collected.length >= targetLimit) {
+                    steps.push({
+                        provider: 'instantly',
+                        status: 'skipped',
+                        count: 0,
+                        message: 'Limit already reached by previous providers.',
+                    });
+                }
+                else {
+                    const compatibleIndustries = criteria.industries.filter((i) => ALLOWED_INSTANTLY_INDUSTRIES.has(i));
+                    const hasInstantlyFilter = Boolean(criteria.country || compatibleIndustries.length || criteria.jobTitles.length);
+                    if (!hasInstantlyFilter) {
+                        steps.push({
+                            provider: 'instantly',
+                            status: 'skipped',
+                            count: 0,
+                            message: 'No Instantly-compatible filters provided.',
+                        });
+                    }
+                    else {
+                        try {
+                            const instRes = await instantlyService.search({
+                                country: criteria.country,
+                                industries: compatibleIndustries,
+                                employeeCounts: [],
+                                levels: [],
+                                departments: [],
+                                jobTitles: criteria.jobTitles,
+                                companyNames: [],
+                                domains: [],
+                                oneLeadPerCompany: false,
+                            });
+                            const added = addUniqueLeads(instRes.leads, 'instantly');
+                            steps.push({ provider: 'instantly', status: 'completed', count: added });
+                        }
+                        catch (err) {
+                            steps.push({
+                                provider: 'instantly',
+                                status: 'failed',
+                                count: 0,
+                                message: err instanceof Error ? err.message : 'Instantly search failed.',
+                            });
+                        }
+                    }
+                }
+                const searchId = crypto.randomUUID();
+                const userSearches = getUserSearches(searches, userId, now());
+                userSearches.set(searchId, {
+                    leads: collected,
+                    hasMore: false,
+                    country: criteria.country,
+                    expiresAt: now() + SEARCH_TTL_MS,
+                });
+                while (userSearches.size > MAX_SEARCHES_PER_USER) {
+                    const firstKey = userSearches.keys().next().value;
+                    if (firstKey)
+                        userSearches.delete(firstKey);
+                }
+                return res.json({
+                    searchId,
+                    total: collected.length,
+                    leads: collected,
+                    steps,
+                });
+            }
+            catch (error) {
+                return handleError(error, res, next);
+            }
         },
     };
 }

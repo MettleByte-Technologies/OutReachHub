@@ -104,30 +104,28 @@ export class AuthStore {
         this.memVerifications = [];
         this.initDefaultUser();
     }
+    getPostgresPool() {
+        return env.DB_MODE === 'postgres' ? getPool() : null;
+    }
+    mapUserRow(r) {
+        return {
+            id: String(r.id),
+            name: String(r.name ?? ''),
+            email: String(r.email ?? ''),
+            passwordHash: String(r.password_hash ?? ''),
+            onboardingSeenAt: r.onboarding_seen_at ? new Date(String(r.onboarding_seen_at)).toISOString() : null,
+            onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(String(r.onboarding_dismissed_at)).toISOString() : null,
+            createdAt: r.created_at ? new Date(String(r.created_at)).toISOString() : new Date().toISOString(),
+        };
+    }
     async findByEmail(email) {
         const normalized = (email || '').toLowerCase().trim();
         if (!normalized)
             return null;
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
-            try {
-                const res = await pool.query('SELECT * FROM fn_auth_find_user_by_email($1)', [normalized]);
-                if (res.rows[0]) {
-                    const r = res.rows[0];
-                    return {
-                        id: String(r.id),
-                        name: r.name,
-                        email: r.email,
-                        passwordHash: r.password_hash,
-                        onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : null,
-                        onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : null,
-                        createdAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
-                    };
-                }
-            }
-            catch {
-                // Fall back to memory
-            }
+            const res = await pool.query('SELECT * FROM fn_auth_find_user_by_email($1)', [normalized]);
+            return res.rows[0] ? this.mapUserRow(res.rows[0]) : null;
         }
         const local = this.readLocalUsers();
         return local.users.find((u) => u.email.toLowerCase() === normalized) || null;
@@ -135,27 +133,11 @@ export class AuthStore {
     async findById(id) {
         if (!id)
             return null;
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
-            try {
-                const uuid = toUuid(id);
-                const res = await pool.query('SELECT * FROM fn_auth_find_user_by_id($1)', [uuid]);
-                if (res.rows[0]) {
-                    const r = res.rows[0];
-                    return {
-                        id: String(r.id),
-                        name: r.name,
-                        email: r.email,
-                        passwordHash: r.password_hash,
-                        onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : null,
-                        onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : null,
-                        createdAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
-                    };
-                }
-            }
-            catch {
-                // Fall back to memory
-            }
+            const uuid = toUuid(id);
+            const res = await pool.query('SELECT * FROM fn_auth_find_user_by_id($1)', [uuid]);
+            return res.rows[0] ? this.mapUserRow(res.rows[0]) : null;
         }
         const local = this.readLocalUsers();
         return local.users.find((u) => String(u.id) === String(id)) || null;
@@ -166,6 +148,19 @@ export class AuthStore {
         const passwordHash = this.hashPassword(password);
         const id = crypto.randomUUID();
         const now = new Date().toISOString();
+        const pool = this.getPostgresPool();
+        if (pool) {
+            const res = await pool.query('SELECT * FROM fn_auth_create_user($1, $2, $3, $4, $5)', [id, cleanName, normalizedEmail, passwordHash, now]);
+            const row = res.rows[0];
+            return {
+                id: row ? String(row.id) : id,
+                name: cleanName,
+                email: normalizedEmail,
+                onboardingSeenAt: null,
+                onboardingDismissedAt: null,
+                createdAt: now,
+            };
+        }
         const user = {
             id,
             name: cleanName,
@@ -178,18 +173,6 @@ export class AuthStore {
         const local = this.readLocalUsers();
         local.users.push(user);
         this.writeLocalUsers(local);
-        const pool = getPool();
-        if (pool) {
-            try {
-                const res = await pool.query('SELECT * FROM fn_auth_create_user($1, $2, $3, $4, $5)', [id, cleanName, normalizedEmail, passwordHash, now]);
-                if (res.rows[0]) {
-                    user.id = String(res.rows[0].id);
-                }
-            }
-            catch {
-                // Ignore if mock/no-table
-            }
-        }
         return {
             id: user.id,
             name: user.name,
@@ -203,31 +186,26 @@ export class AuthStore {
         if (!userId)
             return null;
         const now = new Date().toISOString();
+        const pool = this.getPostgresPool();
+        if (pool) {
+            const uuid = toUuid(userId);
+            const res = await pool.query('SELECT * FROM fn_auth_mark_onboarding_seen($1, $2)', [uuid, now]);
+            if (!res.rows[0])
+                return null;
+            const r = res.rows[0];
+            return {
+                id: String(r.id),
+                name: r.name,
+                email: r.email,
+                onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : now,
+                onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : null,
+            };
+        }
         const local = this.readLocalUsers();
         const memUser = local.users.find((u) => String(u.id) === String(userId));
         if (memUser && !memUser.onboardingSeenAt) {
             memUser.onboardingSeenAt = now;
             this.writeLocalUsers(local);
-        }
-        const pool = getPool();
-        if (pool) {
-            try {
-                const uuid = toUuid(userId);
-                const res = await pool.query('SELECT * FROM fn_auth_mark_onboarding_seen($1, $2)', [uuid, now]);
-                if (res.rows[0]) {
-                    const r = res.rows[0];
-                    return {
-                        id: String(r.id),
-                        name: r.name,
-                        email: r.email,
-                        onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : now,
-                        onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : null,
-                    };
-                }
-            }
-            catch {
-                // Fall back
-            }
         }
         return memUser
             ? {
@@ -243,32 +221,27 @@ export class AuthStore {
         if (!userId)
             return null;
         const now = new Date().toISOString();
+        const pool = this.getPostgresPool();
+        if (pool) {
+            const uuid = toUuid(userId);
+            const res = await pool.query('SELECT * FROM fn_auth_mark_onboarding_dismissed($1, $2)', [uuid, now]);
+            if (!res.rows[0])
+                return null;
+            const r = res.rows[0];
+            return {
+                id: String(r.id),
+                name: r.name,
+                email: r.email,
+                onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : now,
+                onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : now,
+            };
+        }
         const local = this.readLocalUsers();
         const memUser = local.users.find((u) => String(u.id) === String(userId));
         if (memUser) {
             memUser.onboardingSeenAt = memUser.onboardingSeenAt || now;
             memUser.onboardingDismissedAt = now;
             this.writeLocalUsers(local);
-        }
-        const pool = getPool();
-        if (pool) {
-            try {
-                const uuid = toUuid(userId);
-                const res = await pool.query('SELECT * FROM fn_auth_mark_onboarding_dismissed($1, $2)', [uuid, now]);
-                if (res.rows[0]) {
-                    const r = res.rows[0];
-                    return {
-                        id: String(r.id),
-                        name: r.name,
-                        email: r.email,
-                        onboardingSeenAt: r.onboarding_seen_at ? new Date(r.onboarding_seen_at).toISOString() : now,
-                        onboardingDismissedAt: r.onboarding_dismissed_at ? new Date(r.onboarding_dismissed_at).toISOString() : now,
-                    };
-                }
-            }
-            catch {
-                // Fall back
-            }
         }
         return memUser
             ? {
@@ -293,44 +266,35 @@ export class AuthStore {
             expiresAt,
             createdAt: new Date(now).toISOString(),
         };
+        const pool = this.getPostgresPool();
+        if (pool) {
+            await pool.query('SELECT fn_auth_create_session($1, $2, $3, $4, $5)', [sessionId, token, userUuid, expiresAt, session.createdAt]);
+            return session;
+        }
         const local = this.readLocalSessions();
         local.sessions = local.sessions.filter((s) => new Date(s.expiresAt).getTime() > now);
         local.sessions.push(session);
         this.writeLocalSessions(local);
-        const pool = getPool();
-        if (pool) {
-            try {
-                await pool.query('SELECT fn_auth_create_session($1, $2, $3, $4, $5)', [sessionId, token, userUuid, expiresAt, session.createdAt]);
-            }
-            catch {
-                // Fall back
-            }
-        }
         return session;
     }
     async validateSession(token) {
         if (!token || typeof token !== 'string')
             return null;
         const now = Date.now();
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
-            try {
-                const res = await pool.query('SELECT * FROM fn_auth_validate_session($1)', [token]);
-                if (res.rows[0]) {
-                    const u = res.rows[0];
-                    return {
-                        id: String(u.id),
-                        name: u.name,
-                        email: u.email,
-                        onboardingSeenAt: u.onboarding_seen_at ? new Date(u.onboarding_seen_at).toISOString() : null,
-                        onboardingDismissedAt: u.onboarding_dismissed_at ? new Date(u.onboarding_dismissed_at).toISOString() : null,
-                        sessionToken: token,
-                    };
-                }
-            }
-            catch {
-                // Fall back
-            }
+            const res = await pool.query('SELECT * FROM fn_auth_validate_session($1)', [token]);
+            if (!res.rows[0])
+                return null;
+            const u = res.rows[0];
+            return {
+                id: String(u.id),
+                name: u.name,
+                email: u.email,
+                onboardingSeenAt: u.onboarding_seen_at ? new Date(u.onboarding_seen_at).toISOString() : null,
+                onboardingDismissedAt: u.onboarding_dismissed_at ? new Date(u.onboarding_dismissed_at).toISOString() : null,
+                sessionToken: token,
+            };
         }
         const local = this.readLocalSessions();
         const match = local.sessions.find((s) => s.token === token && new Date(s.expiresAt).getTime() > now);
@@ -351,40 +315,33 @@ export class AuthStore {
     async destroySession(token) {
         if (!token)
             return;
+        const pool = this.getPostgresPool();
+        if (pool) {
+            await pool.query('SELECT fn_auth_delete_session($1)', [token]);
+            return;
+        }
         const local = this.readLocalSessions();
         local.sessions = local.sessions.filter((s) => s.token !== token);
         this.writeLocalSessions(local);
-        const pool = getPool();
-        if (pool) {
-            try {
-                await pool.query('SELECT fn_auth_delete_session($1)', [token]);
-            }
-            catch {
-                // Ignore
-            }
-        }
     }
     async destroyAllSessionsForUser(userId) {
         const uuid = toUuid(userId);
+        const pool = this.getPostgresPool();
+        if (pool) {
+            await pool.query('SELECT fn_auth_delete_user_sessions($1)', [uuid]);
+            return;
+        }
         const local = this.readLocalSessions();
         local.sessions = local.sessions.filter((s) => s.userId !== uuid);
         this.writeLocalSessions(local);
-        const pool = getPool();
-        if (pool) {
-            try {
-                await pool.query('SELECT fn_auth_delete_user_sessions($1)', [uuid]);
-            }
-            catch {
-                // Ignore
-            }
-        }
     }
     async updatePassword(userId, newPassword) {
         const newHash = this.hashPassword(newPassword);
         const uuid = toUuid(userId);
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
             await pool.query('SELECT fn_auth_update_password($1, $2)', [uuid, newHash]);
+            return;
         }
         const local = this.readLocalUsers();
         const user = local.users.find((u) => String(u.id) === String(userId));
@@ -395,7 +352,7 @@ export class AuthStore {
     }
     async saveResetToken(email, token, expiresAt) {
         const identifier = email.toLowerCase();
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
             await pool.query('SELECT fn_auth_save_reset_token($1, $2, $3)', [identifier, token, expiresAt]);
             return;
@@ -404,7 +361,7 @@ export class AuthStore {
         this.memVerifications.push({ identifier, value: token, expiresAt });
     }
     async consumeResetToken(token) {
-        const pool = getPool();
+        const pool = this.getPostgresPool();
         if (pool) {
             const result = await pool.query('SELECT fn_auth_consume_reset_token($1) AS identifier', [token]);
             return result.rows[0]?.identifier ? String(result.rows[0].identifier) : null;
