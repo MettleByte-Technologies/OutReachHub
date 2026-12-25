@@ -1,337 +1,328 @@
 import crypto from 'crypto';
 import { Resend } from 'resend';
 import { getPool, toUuid } from '../../config/db.js';
-import { env } from '../../config/env.js';
-import { getSuppressedMap } from '../leads/suppression.store.js';
-const campaignApiKeys = new Map();
-export const mockCampaigns = [];
-export const mockCampaignSteps = [];
-export const mockCampaignEnrollments = [];
-function getEncKey() {
-    const secret = process.env.SESSION_SECRET || process.env.JWT_SECRET || env.BETTER_AUTH_SECRET || 'outreach-hub-default-secret';
-    return crypto.createHash('sha256').update(String(secret)).digest();
+const memCampaigns = [];
+const memSteps = [];
+const memEnrollments = [];
+function toPublicCampaign(c) {
+    const { api_key_enc: _omit, ...rest } = c;
+    return rest;
 }
-function encryptApiKey(plain) {
-    if (!plain)
-        return null;
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', getEncKey(), iv);
-    const enc = Buffer.concat([cipher.update(String(plain), 'utf8'), cipher.final()]);
-    const tag = cipher.getAuthTag();
-    return `${iv.toString('hex')}:${tag.toString('hex')}:${enc.toString('hex')}`;
+function addDelay(base, days, hours, minutes) {
+    const ms = ((days * 24 + hours) * 60 + minutes) * 60 * 1000;
+    return new Date(base.getTime() + ms);
 }
-function decryptApiKey(payload) {
-    if (!payload)
-        return '';
-    try {
-        const [ivHex, tagHex, encHex] = String(payload).split(':');
-        if (!ivHex || !tagHex || !encHex)
-            return '';
-        const decipher = crypto.createDecipheriv('aes-256-gcm', getEncKey(), Buffer.from(ivHex, 'hex'));
-        decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-        return Buffer.concat([decipher.update(Buffer.from(encHex, 'hex')), decipher.final()]).toString('utf8');
-    }
-    catch {
-        return '';
-    }
+function applyTemplate(text, contact) {
+    return text
+        .replace(/\{\{first_name\}\}/gi, contact.first_name || '')
+        .replace(/\{\{last_name\}\}/gi, contact.last_name || '')
+        .replace(/\{\{email\}\}/gi, contact.email || '')
+        .replace(/\{\{company_name\}\}/gi, contact.company_name || '');
 }
-export function personalizeText(template = '', contact = {}) {
-    return String(template || '')
-        .replace(/\{\{\s*first_name\s*\}\}/gi, contact.first_name || contact.firstName || '')
-        .replace(/\{\{\s*last_name\s*\}\}/gi, contact.last_name || contact.lastName || '')
-        .replace(/\{\{\s*email\s*\}\}/gi, contact.email || '')
-        .replace(/\{\{\s*company_name\s*\}\}/gi, contact.company_name || contact.companyName || '');
-}
-export async function createCampaign(params) {
-    const uid = toUuid(params.userId || 'usr_default');
-    const startDate = params.startAt ? new Date(params.startAt) : new Date();
-    const now = new Date().toISOString();
-    const pool = getPool();
-    if (!pool) {
-        const campaign = {
-            id: crypto.randomUUID(),
-            user_id: uid,
-            name: params.name.trim(),
-            type: params.type || 'sequence',
-            from_email: params.fromEmail,
-            display_name: params.displayName || '',
-            status: 'Active',
-            start_at: startDate.toISOString(),
-            source_name: params.sourceName || 'Manual',
-            created_at: now,
-            updated_at: now,
-        };
-        mockCampaigns.unshift(campaign);
-        if (params.apiKey) {
-            campaignApiKeys.set(campaign.id, { apiKey: params.apiKey, userEmail: params.userEmail || null });
-        }
-        (params.steps || []).forEach((s, i) => {
-            mockCampaignSteps.push({
-                id: crypto.randomUUID(),
-                campaign_id: campaign.id,
-                step_number: i + 1,
-                subject: String(s.subject || '').trim(),
-                body: String(s.body || ''),
-                delay_days: Math.max(0, Number(s.delayDays || 0) || 0),
-                delay_hours: Math.max(0, Number(s.delayHours || 0) || 0),
-                delay_minutes: Math.max(0, Number(s.delayMinutes || 0) || 0),
+export class CampaignsStore {
+    async listByUser(userId) {
+        const pool = getPool();
+        const uid = toUuid(userId);
+        if (!pool) {
+            return memCampaigns
+                .filter((c) => c.user_id === uid)
+                .sort((a, b) => b.created_at.localeCompare(a.created_at))
+                .map((c) => {
+                const enrollments = memEnrollments.filter((e) => e.campaign_id === c.id);
+                return {
+                    ...toPublicCampaign(c),
+                    contact_count: enrollments.length,
+                    sent_count: enrollments.filter((e) => e.status === 'completed').length,
+                    scheduled_count: enrollments.filter((e) => e.status === 'active').length,
+                };
             });
-        });
-        const seen = new Set();
-        for (const c of params.contacts || []) {
-            const obj = typeof c === 'string' ? { email: c } : c;
-            const email = String(obj.email || '').trim().toLowerCase();
-            if (!email || seen.has(email))
-                continue;
-            seen.add(email);
-            mockCampaignEnrollments.push({
-                id: crypto.randomUUID(),
-                campaign_id: campaign.id,
+        }
+        const res = await pool.query(`SELECT c.id, c.user_id, c.name, c.type, c.from_email, c.display_name, c.status,
+              c.start_at, c.source_name, c.created_at, c.updated_at,
+              COUNT(e.id)::int AS contact_count,
+              COUNT(e.id) FILTER (WHERE e.status = 'completed')::int AS sent_count,
+              COUNT(e.id) FILTER (WHERE e.status = 'active')::int AS scheduled_count
+       FROM campaigns c
+       LEFT JOIN campaign_enrollments e ON e.campaign_id = c.id
+       WHERE c.user_id = $1
+       GROUP BY c.id
+       ORDER BY c.created_at DESC`, [uid]);
+        return res.rows;
+    }
+    async create(input) {
+        const pool = getPool();
+        const uid = toUuid(input.userId);
+        const id = crypto.randomUUID();
+        const now = new Date();
+        const startAt = input.startAt ? new Date(input.startAt) : now;
+        if (!pool) {
+            const row = {
+                id,
                 user_id: uid,
-                email,
-                first_name: String(obj.firstName || obj.first_name || ''),
-                last_name: String(obj.lastName || obj.last_name || ''),
-                company_name: String(obj.companyName || obj.company_name || ''),
-                current_step: 1,
-                status: 'scheduled',
-                next_send_at: startDate.toISOString(),
-                created_at: now,
+                name: input.name,
+                type: input.type || 'sequence',
+                api_key_enc: input.apiKey,
+                from_email: input.fromEmail,
+                display_name: input.displayName || '',
+                status: 'active',
+                start_at: startAt.toISOString(),
+                source_name: input.sourceName || null,
+                created_at: now.toISOString(),
+                updated_at: now.toISOString(),
+            };
+            memCampaigns.push(row);
+            input.steps.forEach((s, idx) => {
+                memSteps.push({
+                    id: crypto.randomUUID(),
+                    campaign_id: id,
+                    step_number: idx + 1,
+                    subject: s.subject,
+                    body: s.body,
+                    delay_days: Number(s.delayDays) || 0,
+                    delay_hours: Number(s.delayHours) || 0,
+                    delay_minutes: Number(s.delayMinutes) || 0,
+                });
             });
+            const firstStep = input.steps[0];
+            const firstSendAt = firstStep
+                ? addDelay(startAt, Number(firstStep.delayDays) || 0, Number(firstStep.delayHours) || 0, Number(firstStep.delayMinutes) || 0)
+                : startAt;
+            for (const c of input.contacts) {
+                memEnrollments.push({
+                    id: crypto.randomUUID(),
+                    campaign_id: id,
+                    user_id: uid,
+                    email: c.email.trim().toLowerCase(),
+                    first_name: c.firstName || '',
+                    last_name: c.lastName || '',
+                    company_name: c.companyName || '',
+                    current_step: 1,
+                    status: 'active',
+                    next_send_at: firstSendAt.toISOString(),
+                    last_sent_at: null,
+                    error_message: null,
+                });
+            }
+            return {
+                ...toPublicCampaign(row),
+                contact_count: input.contacts.length,
+                sent_count: 0,
+                scheduled_count: input.contacts.length,
+            };
         }
-        return campaign;
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            const cRes = await client.query(`INSERT INTO campaigns
+           (id, user_id, name, type, api_key_enc, from_email, display_name, status, start_at, source_name)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'active', $8, $9)
+         RETURNING id, user_id, name, type, from_email, display_name, status, start_at, source_name, created_at, updated_at`, [
+                id,
+                uid,
+                input.name,
+                input.type || 'sequence',
+                input.apiKey,
+                input.fromEmail,
+                input.displayName || '',
+                startAt.toISOString(),
+                input.sourceName || null,
+            ]);
+            for (let i = 0; i < input.steps.length; i++) {
+                const s = input.steps[i];
+                await client.query(`INSERT INTO campaign_steps
+             (id, campaign_id, step_number, subject, body, delay_days, delay_hours, delay_minutes)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`, [
+                    crypto.randomUUID(),
+                    id,
+                    i + 1,
+                    s.subject,
+                    s.body,
+                    Number(s.delayDays) || 0,
+                    Number(s.delayHours) || 0,
+                    Number(s.delayMinutes) || 0,
+                ]);
+            }
+            const firstStep = input.steps[0];
+            const firstSendAt = firstStep
+                ? addDelay(startAt, Number(firstStep.delayDays) || 0, Number(firstStep.delayHours) || 0, Number(firstStep.delayMinutes) || 0)
+                : startAt;
+            for (const c of input.contacts) {
+                await client.query(`INSERT INTO campaign_enrollments
+             (id, campaign_id, user_id, email, first_name, last_name, company_name, current_step, status, next_send_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 1, 'active', $8)`, [
+                    crypto.randomUUID(),
+                    id,
+                    uid,
+                    c.email.trim().toLowerCase(),
+                    c.firstName || '',
+                    c.lastName || '',
+                    c.companyName || '',
+                    firstSendAt.toISOString(),
+                ]);
+            }
+            await client.query('COMMIT');
+            return {
+                ...cRes.rows[0],
+                contact_count: input.contacts.length,
+                sent_count: 0,
+                scheduled_count: input.contacts.length,
+            };
+        }
+        catch (err) {
+            await client.query('ROLLBACK');
+            throw err;
+        }
+        finally {
+            client.release();
+        }
     }
-    const campRes = await pool.query(`SELECT * FROM fn_campaigns_create($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb)`, [
-        uid,
-        params.name.trim(),
-        params.type || 'sequence',
-        params.fromEmail,
-        params.displayName || '',
-        startDate,
-        encryptApiKey(params.apiKey),
-        params.sourceName || 'Manual',
-        JSON.stringify(params.steps || []),
-        JSON.stringify((params.contacts || []).map((c) => (typeof c === 'string' ? { email: c } : c))),
-    ]);
-    const campaign = campRes.rows[0];
-    if (params.apiKey) {
-        campaignApiKeys.set(campaign.id, { apiKey: params.apiKey, userEmail: params.userEmail || null });
-    }
-    if (startDate.getTime() <= Date.now() + 5000 && params.apiKey) {
-        await processDueEnrollments();
-    }
-    return campaign;
-}
-export async function listCampaigns(userId = 'usr_default') {
-    const uid = toUuid(userId);
-    const pool = getPool();
-    if (!pool) {
-        return mockCampaigns
-            .filter((c) => c.user_id === uid)
-            .map((c) => ({
-            ...c,
-            contact_count: mockCampaignEnrollments.filter((e) => e.campaign_id === c.id).length,
-            sent_count: 0,
-            scheduled_count: mockCampaignEnrollments.filter((e) => e.campaign_id === c.id && e.status === 'scheduled').length,
-        }));
-    }
-    const res = await pool.query(`SELECT * FROM fn_campaigns_list($1)`, [uid]);
-    return res.rows;
-}
-export async function getCampaignDetails(userId = 'usr_default', campaignId) {
-    const uid = toUuid(userId);
-    const pool = getPool();
-    if (!pool) {
-        const campaign = mockCampaigns.find((c) => c.id === campaignId && c.user_id === uid);
-        if (!campaign)
+    async getById(userId, campaignId) {
+        const pool = getPool();
+        const uid = toUuid(userId);
+        if (!pool) {
+            const c = memCampaigns.find((x) => x.id === campaignId && x.user_id === uid);
+            if (!c)
+                return null;
+            return {
+                campaign: toPublicCampaign(c),
+                steps: memSteps.filter((s) => s.campaign_id === campaignId).sort((a, b) => a.step_number - b.step_number),
+                enrollments: memEnrollments.filter((e) => e.campaign_id === campaignId && e.user_id === uid),
+            };
+        }
+        const cRes = await pool.query(`SELECT id, user_id, name, type, from_email, display_name, status, start_at, source_name, created_at, updated_at
+       FROM campaigns WHERE id = $1 AND user_id = $2`, [campaignId, uid]);
+        if (cRes.rows.length === 0)
             return null;
-        const steps = mockCampaignSteps
-            .filter((s) => s.campaign_id === campaignId)
-            .sort((a, b) => a.step_number - b.step_number);
-        const enrollments = mockCampaignEnrollments.filter((e) => e.campaign_id === campaignId);
-        const totalContacts = enrollments.length;
-        const completedContacts = enrollments.filter((e) => e.status === 'completed').length;
+        const stepsRes = await pool.query(`SELECT id, campaign_id, step_number, subject, body, delay_days, delay_hours, delay_minutes
+       FROM campaign_steps WHERE campaign_id = $1 ORDER BY step_number ASC`, [campaignId]);
+        const enrollRes = await pool.query(`SELECT id, campaign_id, user_id, email, first_name, last_name, company_name,
+              current_step, status, next_send_at, last_sent_at, error_message
+       FROM campaign_enrollments WHERE campaign_id = $1 AND user_id = $2`, [campaignId, uid]);
         return {
-            campaign,
-            steps,
-            enrollments,
-            analytics: {
-                totalContacts,
-                totalSent: 0,
-                delivered: 0,
-                opened: 0,
-                clicked: 0,
-                complained: 0,
-                openRate: 0,
-                clickRate: 0,
-                completionRate: totalContacts > 0 ? Math.round((completedContacts / totalContacts) * 100) : 0,
-            },
+            campaign: cRes.rows[0],
+            steps: stepsRes.rows,
+            enrollments: enrollRes.rows,
         };
     }
-    const campRes = await pool.query('SELECT * FROM fn_campaigns_get_by_id($1, $2)', [uid, campaignId]);
-    if (!campRes.rows.length)
-        return null;
-    const campaign = campRes.rows[0];
-    const [stepsRes, enrollRes, statsRes] = await Promise.all([
-        pool.query('SELECT * FROM fn_campaigns_get_steps($1)', [campaignId]),
-        pool.query('SELECT * FROM fn_campaigns_get_enrollments($1)', [campaignId]),
-        pool.query(`SELECT * FROM fn_campaigns_get_stats($1)`, [campaignId]),
-    ]);
-    const st = statsRes.rows[0] || { total_sent: 0, delivered: 0, opened: 0, clicked: 0, complained: 0 };
-    const totalContacts = enrollRes.rows.length;
-    const completedContacts = enrollRes.rows.filter((e) => e.status === 'completed').length;
-    return {
-        campaign,
-        steps: stepsRes.rows,
-        enrollments: enrollRes.rows,
-        analytics: {
-            totalContacts,
-            totalSent: st.total_sent,
-            delivered: st.delivered,
-            opened: st.opened,
-            clicked: st.clicked,
-            complained: st.complained,
-            openRate: st.total_sent > 0 ? Math.round((st.opened / st.total_sent) * 100) : 0,
-            clickRate: st.total_sent > 0 ? Math.round((st.clicked / st.total_sent) * 100) : 0,
-            completionRate: totalContacts > 0 ? Math.round((completedContacts / totalContacts) * 100) : 0,
-        },
-    };
-}
-export async function updateCampaignStatus(userId, campaignId, status) {
-    const uid = toUuid(userId);
-    const pool = getPool();
-    if (!pool) {
-        const campaign = mockCampaigns.find((c) => c.id === campaignId && c.user_id === uid);
-        if (!campaign)
-            return null;
-        campaign.status = status;
-        campaign.updated_at = new Date().toISOString();
-        return campaign;
-    }
-    const res = await pool.query('SELECT * FROM fn_campaigns_update_status($1, $2, $3)', [uid, campaignId, status]);
-    return res.rows[0] || null;
-}
-export async function duplicateCampaign(userId, campaignId) {
-    const details = await getCampaignDetails(userId, campaignId);
-    if (!details)
-        return null;
-    const { campaign, steps } = details;
-    return createCampaign({
-        userId,
-        name: `${campaign.name} (Copy)`,
-        type: campaign.type,
-        fromEmail: campaign.from_email,
-        displayName: campaign.display_name,
-        steps: steps.map((s) => ({
-            subject: s.subject,
-            body: s.body,
-            delayDays: s.delay_days,
-            delayHours: s.delay_hours,
-        })),
-        contacts: [],
-    });
-}
-export async function deleteCampaign(userId, campaignId) {
-    const uid = toUuid(userId);
-    campaignApiKeys.delete(campaignId);
-    const pool = getPool();
-    if (!pool) {
-        const idx = mockCampaigns.findIndex((c) => c.id === campaignId && c.user_id === uid);
-        if (idx === -1)
-            return false;
-        mockCampaigns.splice(idx, 1);
-        return true;
-    }
-    const res = await pool.query('SELECT fn_campaigns_delete($1, $2) AS deleted', [uid, campaignId]);
-    return Boolean(res.rows[0]?.deleted);
-}
-export async function updateScheduledStep(userId, campaignId, stepNumber, updates = {}) {
-    const uid = toUuid(userId);
-    const pool = getPool();
-    if (!pool) {
-        const owned = mockCampaigns.find((c) => c.id === campaignId && c.user_id === uid);
-        if (!owned)
-            return false;
-        const step = mockCampaignSteps.find((s) => s.campaign_id === campaignId && s.step_number === Number(stepNumber));
-        if (step) {
-            if (typeof updates.subject === 'string')
-                step.subject = updates.subject.trim();
-            if (typeof updates.body === 'string')
-                step.body = updates.body;
+    async updateStatus(userId, campaignId, status) {
+        const pool = getPool();
+        const uid = toUuid(userId);
+        if (!pool) {
+            const c = memCampaigns.find((x) => x.id === campaignId && x.user_id === uid);
+            if (!c)
+                return null;
+            c.status = status;
+            c.updated_at = new Date().toISOString();
+            return toPublicCampaign(c);
         }
-        return true;
+        const res = await pool.query(`UPDATE campaigns SET status = $1, updated_at = NOW()
+       WHERE id = $2 AND user_id = $3
+       RETURNING id, user_id, name, type, from_email, display_name, status, start_at, source_name, created_at, updated_at`, [status, campaignId, uid]);
+        return res.rows[0] || null;
     }
-    const nextSendDt = updates.nextSendAt ? new Date(updates.nextSendAt) : null;
-    const validNextSend = nextSendDt && !Number.isNaN(nextSendDt.getTime()) ? nextSendDt.toISOString() : null;
-    const res = await pool.query('SELECT fn_campaigns_update_scheduled_step($1, $2, $3, $4, $5, $6) AS updated', [
-        uid,
-        campaignId,
-        Number(stepNumber),
-        typeof updates.subject === 'string' ? updates.subject.trim() : null,
-        typeof updates.body === 'string' ? updates.body : null,
-        validNextSend,
-    ]);
-    return Boolean(res.rows[0]?.updated);
-}
-export async function processDueEnrollments() {
-    const pool = getPool();
-    if (!pool)
-        return;
-    const dueRes = await pool
-        .query(`SELECT * FROM fn_campaigns_get_due_enrollments()`)
-        .catch(() => ({ rows: [] }));
-    for (const enrollment of dueRes.rows) {
-        const campaignId = String(enrollment.campaign_id);
-        const memCreds = campaignApiKeys.get(campaignId);
-        const apiKey = memCreds?.apiKey ||
-            decryptApiKey(enrollment.api_key_enc) ||
-            env.RESEND_API_KEY;
-        if (!apiKey)
-            continue;
-        const creds = { apiKey, userEmail: memCreds?.userEmail || null };
-        const suppressed = await getSuppressedMap(String(enrollment.camp_user_id));
-        if (suppressed.byEmail.has(String(enrollment.email).toLowerCase())) {
-            await pool.query('SELECT fn_campaigns_set_enrollment_status($1, $2)', [enrollment.id, 'stopped']);
-            continue;
+    async delete(userId, campaignId) {
+        const pool = getPool();
+        const uid = toUuid(userId);
+        if (!pool) {
+            const idx = memCampaigns.findIndex((x) => x.id === campaignId && x.user_id === uid);
+            if (idx === -1)
+                return false;
+            memCampaigns.splice(idx, 1);
+            return true;
         }
-        const stepRes = await pool.query('SELECT * FROM fn_campaigns_get_step($1, $2)', [campaignId, enrollment.current_step]);
-        if (!stepRes.rows.length) {
-            await pool.query('SELECT fn_campaigns_set_enrollment_status($1, $2)', [enrollment.id, 'completed']);
-            continue;
-        }
-        const step = stepRes.rows[0];
-        const resend = new Resend(creds.apiKey);
-        const fromHeader = enrollment.display_name
-            ? `${enrollment.display_name} <${enrollment.from_email}>`
-            : String(enrollment.from_email);
-        try {
-            const { data, error } = await resend.emails.send({
-                from: fromHeader,
-                to: [String(enrollment.email)],
-                subject: personalizeText(step.subject, enrollment),
-                html: personalizeText(step.body, enrollment),
+        const res = await pool.query(`DELETE FROM campaigns WHERE id = $1 AND user_id = $2`, [campaignId, uid]);
+        return (res.rowCount ?? 0) > 0;
+    }
+    async processDueEnrollments() {
+        const pool = getPool();
+        const now = new Date();
+        if (!pool) {
+            const due = memEnrollments.filter((e) => {
+                if (e.status !== 'active' || !e.next_send_at)
+                    return false;
+                if (new Date(e.next_send_at) > now)
+                    return false;
+                const c = memCampaigns.find((x) => x.id === e.campaign_id);
+                return c && c.status === 'active';
             });
-            if (error || !data?.id)
-                continue;
-            await pool.query(`SELECT fn_email_record_send($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [
-                enrollment.camp_user_id,
-                data.id,
-                enrollment.email,
-                personalizeText(step.subject, enrollment),
-                null,
-                'Campaign',
-                creds.userEmail || null,
-                enrollment.from_email,
-                campaignId,
-                step.step_number,
-            ]);
-            await pool.query('SELECT fn_campaigns_advance_enrollment($1, $2, $3)', [
-                enrollment.id,
-                campaignId,
-                Number(enrollment.current_step),
-            ]);
+            for (const e of due) {
+                const c = memCampaigns.find((x) => x.id === e.campaign_id);
+                if (!c)
+                    continue;
+                const steps = memSteps.filter((s) => s.campaign_id === c.id).sort((a, b) => a.step_number - b.step_number);
+                const step = steps.find((s) => s.step_number === e.current_step);
+                if (!step) {
+                    e.status = 'completed';
+                    continue;
+                }
+                try {
+                    const resend = new Resend(c.api_key_enc);
+                    const from = c.display_name ? `${c.display_name} <${c.from_email}>` : c.from_email;
+                    await resend.emails.send({
+                        from,
+                        to: e.email,
+                        subject: applyTemplate(step.subject, e),
+                        html: applyTemplate(step.body, e),
+                    });
+                    e.last_sent_at = now.toISOString();
+                    const nextStep = steps.find((s) => s.step_number === e.current_step + 1);
+                    if (nextStep) {
+                        e.current_step += 1;
+                        e.next_send_at = addDelay(now, nextStep.delay_days, nextStep.delay_hours, nextStep.delay_minutes).toISOString();
+                    }
+                    else {
+                        e.status = 'completed';
+                        e.next_send_at = null;
+                    }
+                }
+                catch (err) {
+                    e.error_message = err instanceof Error ? err.message : 'Send failed';
+                }
+            }
+            return;
         }
-        catch {
-            // Continue processing remaining enrollments
+        const dueRes = await pool.query(`SELECT e.id, e.campaign_id, e.email, e.first_name, e.last_name, e.company_name, e.current_step,
+              c.api_key_enc, c.from_email, c.display_name
+       FROM campaign_enrollments e
+       JOIN campaigns c ON c.id = e.campaign_id
+       WHERE e.status = 'active' AND c.status = 'active' AND e.next_send_at <= NOW()
+       LIMIT 50`);
+        for (const row of dueRes.rows) {
+            const stepsRes = await pool.query(`SELECT step_number, subject, body, delay_days, delay_hours, delay_minutes
+         FROM campaign_steps WHERE campaign_id = $1 ORDER BY step_number ASC`, [row.campaign_id]);
+            const steps = stepsRes.rows;
+            const step = steps.find((s) => s.step_number === row.current_step);
+            if (!step) {
+                await pool.query(`UPDATE campaign_enrollments SET status = 'completed', next_send_at = NULL WHERE id = $1`, [row.id]);
+                continue;
+            }
+            try {
+                const resend = new Resend(row.api_key_enc);
+                const from = row.display_name ? `${row.display_name} <${row.from_email}>` : row.from_email;
+                await resend.emails.send({
+                    from,
+                    to: row.email,
+                    subject: applyTemplate(step.subject, row),
+                    html: applyTemplate(step.body, row),
+                });
+                const nextStep = steps.find((s) => s.step_number === row.current_step + 1);
+                if (nextStep) {
+                    const nextAt = addDelay(now, nextStep.delay_days, nextStep.delay_hours, nextStep.delay_minutes);
+                    await pool.query(`UPDATE campaign_enrollments
+             SET current_step = $1, last_sent_at = NOW(), next_send_at = $2, error_message = NULL
+             WHERE id = $3`, [row.current_step + 1, nextAt.toISOString(), row.id]);
+                }
+                else {
+                    await pool.query(`UPDATE campaign_enrollments
+             SET status = 'completed', last_sent_at = NOW(), next_send_at = NULL, error_message = NULL
+             WHERE id = $1`, [row.id]);
+                }
+            }
+            catch (err) {
+                const msg = err instanceof Error ? err.message : 'Send failed';
+                await pool.query(`UPDATE campaign_enrollments SET error_message = $1 WHERE id = $2`, [msg, row.id]);
+            }
         }
     }
 }
+export const campaignsStore = new CampaignsStore();

@@ -67,6 +67,7 @@ export interface CreateCampaignPayload {
   type?: string;
   fromEmail: string;
   displayName?: string;
+  sourceName?: string;
   startAt?: string;
   apiKey?: string;
   steps: Array<{

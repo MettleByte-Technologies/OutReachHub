@@ -185,6 +185,7 @@ export function EmailSenderPage() {
           apiKey: apiKey.trim(),
           fromEmail: fromEmail.trim(),
           displayName: fromName.trim() || undefined,
+          sourceName: uploadedFileName || undefined,
           steps: seqSteps.map((s) => ({
             subject: s.subject.trim(),
             body: s.body.trim(),
@@ -216,27 +217,48 @@ export function EmailSenderPage() {
 
   const excelTags = recipients.filter((r) => r.source === 'excel');
 
+  // ---- Tailwind classes ----
+  const card = 'bg-white border border-[#E3E9E7] rounded-2xl p-6 flex flex-col gap-4';
+  const title = 'm-0 text-base font-bold';
+  const muted = 'm-0 text-sm text-[#5B6B67]';
+  const label = 'block text-[13px] font-semibold mb-1.5';
+  const field =
+    'box-border rounded-[10px] border border-solid border-[#D5DEDB] bg-white text-sm outline-none focus:border-[#0F766E]';
+  const input = `${field} w-full min-h-11 px-3.5`;
+  const textarea = `${field} w-full px-3.5 py-3`;
+  const delayInput = `${field} w-[68px] min-h-11 px-2`;
+  const btn =
+    'inline-flex items-center justify-center min-h-11 px-5 rounded-full text-sm font-semibold cursor-pointer no-underline disabled:opacity-50 disabled:cursor-not-allowed';
+  const primaryBtn = `${btn} border-0 bg-[#0F766E] text-white`;
+  const outlineBtn = `${btn} border border-solid border-[#D5DEDB] bg-white text-[#0F1F1C]`;
+  const dangerBtn = 'border-0 bg-transparent p-0 text-[13px] font-semibold text-[#B42318] cursor-pointer';
+  const tab = 'border-0 bg-transparent px-0 py-2.5 text-sm cursor-pointer no-underline';
+  const segWrap = 'inline-flex self-start flex-wrap bg-[#EEF2F1] rounded-full p-1 gap-1';
+  const seg = (on: boolean) =>
+    `border-0 rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${
+      on ? 'bg-[#0F766E] text-white' : 'bg-transparent text-[#4A5B57]'
+    }`;
+  const tool = (on = false) =>
+    `border-0 rounded px-2 py-1 text-sm cursor-pointer ${on ? 'bg-[#DDF3EE] text-[#0B5F58]' : 'bg-transparent'}`;
+  const bar = 'flex items-center justify-between gap-3 rounded-[10px] bg-[#F3F5F4] px-3.5 py-2.5 text-sm';
+
   return (
-    <>
-      <div className="hub-page-header">
-        <h1 className="hub-page-title">Send email</h1>
-        <p className="hub-page-subtitle">Bulk email through Resend.</p>
+    <div className="flex flex-col gap-6 text-[#0F1F1C] font-[Inter,system-ui,sans-serif]">
+      <div>
+        <h1 className="m-0 text-[28px] font-bold tracking-tight">Send email</h1>
+        <p className={muted}>Bulk email through Resend.</p>
       </div>
 
-      {/* Sub-navigation Tabs */}
-      <div className="hub-tabs">
-        <button type="button" className="hub-tab-btn active tab-email">
+      <div className="flex gap-6 border-0 border-b border-solid border-[#D5DEDB]">
+        <button type="button" className={`${tab} -mb-px border-b-2 border-solid border-[#0F766E] font-semibold text-[#0B5F58]`}>
           Compose
         </button>
-        <Link to="/tracking" className="hub-tab-btn tab-email">
-          Email Tracking
-        </Link>
-        <Link to="/campaigns" className="hub-tab-btn tab-email">
-          Track Campaign
-        </Link>
+        <Link to="/tracking" className={`${tab} font-medium text-[#5B6B67]`}>Email Tracking</Link>
+        <Link to="/campaigns" className={`${tab} font-medium text-[#5B6B67]`}>Track Campaign</Link>
       </div>
 
       <form id="emailForm" onSubmit={handleSubmit}>
+<<<<<<< HEAD
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
           {/* Left Column */}
           <div>
@@ -259,6 +281,24 @@ export function EmailSenderPage() {
                       id="apiKey"
                       type={showApiKey ? 'text' : 'password'}
                       className="hub-input pr-10"
+=======
+        <div className="grid grid-cols-1 min-[900px]:grid-cols-[1fr_320px] gap-5 items-start">
+          <div className="flex min-w-0 flex-col gap-5">
+            {/* Sender */}
+            <section id="sec-sender" className={card}>
+              <div>
+                <h2 className={title}>Sender</h2>
+                <p className={muted}>Your Resend credentials and sender identity.</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="apiKey" className={label}>Resend API key</label>
+                  <div className="relative">
+                    <input
+                      id="apiKey"
+                      type={showApiKey ? 'text' : 'password'}
+                      className={`${input} pr-11`}
+>>>>>>> 7401aa3 (resolved error in email-campaing)
                       placeholder="re_xxxxxxxxxxxxxxxxx"
                       autoComplete="off"
                       value={apiKey}
@@ -266,12 +306,17 @@ export function EmailSenderPage() {
                     />
                     <button
                       type="button"
+<<<<<<< HEAD
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer bg-transparent border-0 p-1 flex items-center justify-center"
+=======
+                      className="absolute right-3 top-1/2 -translate-y-1/2 flex border-0 bg-transparent p-0 text-[#5B6B67] cursor-pointer"
+>>>>>>> 7401aa3 (resolved error in email-campaing)
                       onClick={() => setShowApiKey((v) => !v)}
                       aria-label="Toggle API key visibility"
                     >
                       <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+<<<<<<< HEAD
                         <path
                           fillRule="evenodd"
                           d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
@@ -312,41 +357,45 @@ export function EmailSenderPage() {
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
                 />
+=======
+                        <path fillRule="evenodd" clipRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" />
+                      </svg>
+                    </button>
+                  </div>
+                  <span className="mt-1 block text-xs text-[#5B6B67]">
+                    Used only for this send. Never stored on the server.
+                  </span>
+                </div>
+                <div>
+                  <label htmlFor="fromEmail" className={label}>From email</label>
+                  <input id="fromEmail" type="email" className={input} placeholder="you@yourdomain.com" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} />
+                </div>
+              </div>
+              <div>
+                <label htmlFor="fromName" className={label}>Display name (optional)</label>
+                <input id="fromName" type="text" className={input} placeholder="MettleByte Technologies" value={fromName} onChange={(e) => setFromName(e.target.value)} />
+>>>>>>> 7401aa3 (resolved error in email-campaing)
               </div>
             </section>
 
-            {/* Card 2: Recipients */}
-            <section id="sec-recipients" className="hub-card">
-              <div className="hub-card-header">
-                <h2 className="hub-card-title">Recipients</h2>
-                <p className="hub-card-subtitle">
-                  Upload a contact sheet or paste email addresses directly.
-                </p>
-              </div>
-
-              <div className="hub-tabs" style={{ marginBottom: '16px', gap: '16px' }}>
-                <button
-                  type="button"
-                  className={`hub-tab-btn tab-email ${recipientTab === 'file' ? 'active' : ''}`}
-                  style={{ fontSize: '13.5px', padding: '6px 0' }}
-                  onClick={() => setRecipientTab('file')}
-                >
-                  Upload file
-                </button>
-                <button
-                  type="button"
-                  className={`hub-tab-btn tab-email ${recipientTab === 'manual' ? 'active' : ''}`}
-                  style={{ fontSize: '13.5px', padding: '6px 0' }}
-                  onClick={() => setRecipientTab('manual')}
-                >
-                  Manual entry
-                </button>
+            {/* Recipients */}
+            <section id="sec-recipients" className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className={title}>Recipients</h2>
+                  <p className={muted}>Upload a contact sheet or paste email addresses directly.</p>
+                </div>
+                <div className={segWrap}>
+                  <button type="button" className={seg(recipientTab === 'file')} onClick={() => setRecipientTab('file')}>Upload file</button>
+                  <button type="button" className={seg(recipientTab === 'manual')} onClick={() => setRecipientTab('manual')}>Manual entry</button>
+                </div>
               </div>
 
               {recipientTab === 'file' ? (
-                <div>
+                <div className="flex flex-col gap-3">
                   <label
                     htmlFor="excelFile"
+<<<<<<< HEAD
                     className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed px-6 py-8 text-center cursor-pointer transition-all ${isDragOver
                         ? 'border-primary bg-primary/10'
                         : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'
@@ -359,6 +408,13 @@ export function EmailSenderPage() {
                       e.preventDefault();
                       setIsDragOver(true);
                     }}
+=======
+                    className={`flex min-h-[130px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-center ${
+                      isDragOver ? 'border-[#0F766E] bg-[#E6F4F1]' : 'border-[#B8C7C3] bg-[#FAFCFB]'
+                    }`}
+                    onDragEnter={(e) => { e.preventDefault(); setIsDragOver(true); }}
+                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
+>>>>>>> 7401aa3 (resolved error in email-campaing)
                     onDragLeave={() => setIsDragOver(false)}
                     onDrop={handleDrop}
                   >
@@ -373,6 +429,7 @@ export function EmailSenderPage() {
                         if (file) void processFile(file);
                       }}
                     />
+<<<<<<< HEAD
                     <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
                       <svg
                         width="22"
@@ -396,56 +453,43 @@ export function EmailSenderPage() {
                     <span className="text-xs text-slate-500 mt-1">
                       Supports .xlsx, .xls, or .csv
                     </span>
+=======
+                    <span className="text-sm"><strong>Click to choose</strong> or drag &amp; drop a file</span>
+                    <span className="text-[13px] text-[#5B6B67]">.xlsx, .xls or .csv</span>
+>>>>>>> 7401aa3 (resolved error in email-campaing)
                   </label>
 
                   {uploadedFileName && (
-                    <div id="parseResult" className="parse-bar">
-                      <span>
-                        {uploadedCount} email(s) found in &ldquo;{uploadedFileName}&rdquo;
-                      </span>
-                      <button type="button" className="btn-text-danger" onClick={removeFile}>
-                        Remove file
-                      </button>
+                    <div id="parseResult" className={bar}>
+                      <span>{uploadedCount} email(s) found in &ldquo;{uploadedFileName}&rdquo;</span>
+                      <button type="button" className={dangerBtn} onClick={removeFile}>Remove file</button>
                     </div>
                   )}
 
                   {excelTags.length > 0 && (
-                    <div className="email-tags">
+                    <div className="flex max-h-32 flex-wrap gap-2 overflow-y-auto">
                       {excelTags.map((r) => (
-                        <span key={r.email} className="email-tag">
-                          {r.email}
-                        </span>
+                        <span key={r.email} className="rounded-full bg-[#DDF3EE] px-2.5 py-1 text-xs font-semibold text-[#0B5F58]">{r.email}</span>
                       ))}
                     </div>
                   )}
                 </div>
               ) : (
                 <div>
-                  <textarea
-                    id="manualEmails"
-                    className="hub-textarea"
-                    rows={4}
-                    placeholder="One email address per line"
-                    value={manualText}
-                    onChange={(e) => setManualText(e.target.value)}
-                  />
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '10px', gap: '12px' }}>
-                    <span className="hub-hint" style={{ margin: 0 }}>
-                      One per line, or comma-separated.
-                    </span>
-                    <button type="button" className="btn-secondary" onClick={handleAddManual}>
-                      Add to list
-                    </button>
+                  <textarea id="manualEmails" className={textarea} rows={4} placeholder="One email address per line" value={manualText} onChange={(e) => setManualText(e.target.value)} />
+                  <div className="mt-2.5 flex items-center justify-between gap-3">
+                    <span className="text-xs text-[#5B6B67]">One per line, or comma-separated.</span>
+                    <button type="button" className={outlineBtn} onClick={handleAddManual}>Add to list</button>
                   </div>
                 </div>
               )}
 
               {recipients.length > 0 && (
-                <div id="recipientSummary" className="recipient-summary-bar">
+                <div id="recipientSummary" className={bar}>
                   <span>{recipients.length} recipients loaded</span>
                   <button
                     type="button"
-                    className="btn-text-danger"
+                    className={dangerBtn}
                     onClick={() => {
                       setRecipients([]);
                       setUploadedFileName(null);
@@ -459,191 +503,86 @@ export function EmailSenderPage() {
               )}
             </section>
 
-            {/* Card 3: Campaign Type */}
-            <section id="sec-campaign-type" className="hub-card">
-              <div className="hub-card-header">
-                <h2 className="hub-card-title">Campaign type</h2>
-                <p className="hub-card-subtitle">
-                  Send a single one-time email or build a multi-step automated follow-up sequence.
-                </p>
-              </div>
-
-              <div
-                style={{
-                  display: 'inline-flex',
-                  background: '#f1f5f9',
-                  padding: '4px',
-                  borderRadius: '10px',
-                  gap: '4px',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setCurrentMode('one-time')}
-                  style={{
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px 18px',
-                    fontSize: '13.5px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    background: currentMode === 'one-time' ? 'var(--brand)' : 'transparent',
-                    color: currentMode === 'one-time' ? '#ffffff' : 'var(--mute)',
-                  }}
-                >
-                  One-time Email
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCurrentMode('sequence')}
-                  style={{
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '8px 18px',
-                    fontSize: '13.5px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontFamily: 'inherit',
-                    background: currentMode === 'sequence' ? 'var(--brand)' : 'transparent',
-                    color: currentMode === 'sequence' ? '#ffffff' : 'var(--mute)',
-                  }}
-                >
-                  Automated Sequence
-                </button>
+            {/* Campaign type */}
+            <section id="sec-campaign-type" className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className={title}>Campaign type</h2>
+                  <p className={muted}>One-time email or automated follow-up sequence.</p>
+                </div>
+                <div className={segWrap}>
+                  <button type="button" className={seg(currentMode === 'one-time')} onClick={() => setCurrentMode('one-time')}>One-time Email</button>
+                  <button type="button" className={seg(currentMode === 'sequence')} onClick={() => setCurrentMode('sequence')}>Automated Sequence</button>
+                </div>
               </div>
 
               {currentMode === 'sequence' && (
-                <div id="sequence-builder-wrap" style={{ marginTop: '20px', borderTop: '1px solid var(--line)', paddingTop: '18px' }}>
-                  <div className="hub-form-group">
-                    <label htmlFor="seq-campaign-name" className="hub-label">
-                      Campaign name
-                    </label>
-                    <input
-                      id="seq-campaign-name"
-                      type="text"
-                      className="hub-input"
-                      placeholder="e.g., December Client Outreach"
-                      value={seqName}
-                      onChange={(e) => setSeqName(e.target.value)}
-                    />
+                <div id="sequence-builder-wrap" className="flex flex-col gap-3.5 border-0 border-t border-solid border-[#E3E9E7] pt-4">
+                  <div>
+                    <label htmlFor="seq-campaign-name" className={label}>Campaign name</label>
+                    <input id="seq-campaign-name" type="text" className={input} placeholder="e.g., December Client Outreach" value={seqName} onChange={(e) => setSeqName(e.target.value)} />
                   </div>
 
-                  <p className="hub-hint" style={{ marginBottom: '14px' }}>
-                    Personalization variables: <code>{'{{first_name}}'}</code>,{' '}
-                    <code>{'{{last_name}}'}</code>, <code>{'{{email}}'}</code>,{' '}
-                    <code>{'{{company_name}}'}</code>
-                  </p>
-
-                  <div id="seq-steps-list" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div id="seq-steps-list" className="flex flex-col gap-3.5">
                     {seqSteps.map((step, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          border: '1px solid var(--line)',
-                          borderRadius: '12px',
-                          padding: '16px',
-                          background: 'var(--bg)',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                          <strong style={{ fontSize: '14px' }}>Email {idx + 1}</strong>
+                      <div key={idx} className="flex flex-col gap-3 rounded-xl border border-solid border-[#E3E9E7] bg-[#FAFCFB] p-4">
+                        <div className="flex items-center justify-between">
+                          <strong className="text-sm">Email {idx + 1}</strong>
                           {seqSteps.length > 1 && (
-                            <button
-                              type="button"
-                              className="btn-text-danger"
-                              onClick={() =>
-                                setSeqSteps((prev) => prev.filter((_, i) => i !== idx))
-                              }
-                            >
-                              Remove
-                            </button>
+                            <button type="button" className={dangerBtn} onClick={() => setSeqSteps((prev) => prev.filter((_, i) => i !== idx))}>Remove</button>
                           )}
                         </div>
 
                         {idx > 0 && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '12px', fontSize: '13px' }}>
-                            <span style={{ color: 'var(--mute)' }}>Wait</span>
-                            <input
-                              type="number"
-                              min={0}
-                              className="hub-input"
-                              style={{ width: '68px', padding: '6px 8px' }}
-                              value={step.delayDays}
-                              onChange={(e) =>
-                                setSeqSteps((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, delayDays: Number(e.target.value) } : s
-                                  )
-                                )
-                              }
-                            />
-                            <span>days</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={23}
-                              className="hub-input"
-                              style={{ width: '68px', padding: '6px 8px' }}
-                              value={step.delayHours}
-                              onChange={(e) =>
-                                setSeqSteps((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, delayHours: Number(e.target.value) } : s
-                                  )
-                                )
-                              }
-                            />
-                            <span>hrs</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={59}
-                              className="hub-input"
-                              style={{ width: '68px', padding: '6px 8px' }}
-                              value={step.delayMinutes}
-                              onChange={(e) =>
-                                setSeqSteps((prev) =>
-                                  prev.map((s, i) =>
-                                    i === idx ? { ...s, delayMinutes: Number(e.target.value) } : s
-                                  )
-                                )
-                              }
-                            />
-                            <span>mins after previous</span>
+                          <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#5B6B67]">
+                            <span>Wait</span>
+                            {(
+                              [
+                                ['delayDays', 'days', undefined],
+                                ['delayHours', 'hrs', 23],
+                                ['delayMinutes', 'mins after previous', 59],
+                              ] as const
+                            ).map(([key, unit, max]) => (
+                              <label key={key} className="flex items-center gap-2">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  max={max}
+                                  className={delayInput}
+                                  value={step[key]}
+                                  onChange={(e) =>
+                                    setSeqSteps((prev) =>
+                                      prev.map((s, i) => (i === idx ? { ...s, [key]: Number(e.target.value) } : s))
+                                    )
+                                  }
+                                />
+                                {unit}
+                              </label>
+                            ))}
                           </div>
                         )}
 
-                        <div className="hub-form-group" style={{ marginBottom: '10px' }}>
-                          <label className="hub-label">Subject</label>
+                        <div>
+                          <label className={label}>Subject</label>
                           <input
                             type="text"
-                            className="hub-input"
+                            className={input}
                             placeholder="Follow-up subject"
                             value={step.subject}
                             onChange={(e) =>
-                              setSeqSteps((prev) =>
-                                prev.map((s, i) =>
-                                  i === idx ? { ...s, subject: e.target.value } : s
-                                )
-                              )
+                              setSeqSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, subject: e.target.value } : s)))
                             }
                           />
                         </div>
-
-                        <div className="hub-form-group" style={{ marginBottom: 0 }}>
-                          <label className="hub-label">Body</label>
+                        <div>
+                          <label className={label}>Body</label>
                           <textarea
-                            className="hub-textarea"
+                            className={textarea}
                             rows={3}
                             placeholder="Write email body..."
                             value={step.body}
                             onChange={(e) =>
-                              setSeqSteps((prev) =>
-                                prev.map((s, i) =>
-                                  i === idx ? { ...s, body: e.target.value } : s
-                                )
-                              )
+                              setSeqSteps((prev) => prev.map((s, i) => (i === idx ? { ...s, body: e.target.value } : s)))
                             }
                           />
                         </div>
@@ -654,13 +593,9 @@ export function EmailSenderPage() {
                   <button
                     type="button"
                     id="seq-add-step-btn"
-                    className="btn-secondary"
-                    style={{ marginTop: '14px' }}
+                    className={`${outlineBtn} self-start`}
                     onClick={() =>
-                      setSeqSteps((prev) => [
-                        ...prev,
-                        { subject: '', body: '', delayDays: 2, delayHours: 0, delayMinutes: 0 },
-                      ])
+                      setSeqSteps((prev) => [...prev, { subject: '', body: '', delayDays: 2, delayHours: 0, delayMinutes: 0 }])
                     }
                   >
                     + Add email step
@@ -669,117 +604,100 @@ export function EmailSenderPage() {
               )}
             </section>
 
-            {/* Card 4: Message (only shown in One-time Email mode) */}
+            {/* Message */}
             {currentMode === 'one-time' && (
-              <section id="sec-content" className="hub-card">
-                <div className="hub-card-header">
-                  <h2 className="hub-card-title">Message</h2>
-                  <p className="hub-card-subtitle">
-                    Write your subject line and message body.
-                  </p>
+              <section id="sec-content" className={card}>
+                <div>
+                  <h2 className={title}>Message</h2>
+                  <p className={muted}>Write your subject line and message body.</p>
                 </div>
-
-                <div className="hub-form-group">
-                  <label htmlFor="subject" className="hub-label">
-                    Subject
-                  </label>
-                  <input
-                    id="subject"
-                    type="text"
-                    className="hub-input"
-                    placeholder="Your email subject line"
-                    value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                  />
+                <div>
+                  <label htmlFor="subject" className={label}>Subject</label>
+                  <input id="subject" type="text" className={input} placeholder="Your email subject line" value={subject} onChange={(e) => setSubject(e.target.value)} />
                 </div>
-
-                <div className="hub-form-group" style={{ marginBottom: 0 }}>
-                  <label className="hub-label">Body</label>
-                  <div className="rich-editor-wrapper">
-                    <div className="rich-editor-toolbar">
-                      <button
-                        type="button"
-                        className="toolbar-btn"
-                        title="Bold"
-                        onClick={() => execFormat('bold')}
-                      >
-                        <strong>B</strong>
-                      </button>
-                      <button
-                        type="button"
-                        className="toolbar-btn"
-                        title="Italic"
-                        onClick={() => execFormat('italic')}
-                      >
-                        <em>I</em>
-                      </button>
-                      <button
-                        type="button"
-                        className="toolbar-btn"
-                        title="Underline"
-                        onClick={() => execFormat('underline')}
-                      >
-                        <u>U</u>
-                      </button>
-                      <span className="toolbar-divider" />
-                      <button
-                        type="button"
-                        className="toolbar-btn"
-                        title="Bullet list"
-                        onClick={() => execFormat('insertUnorderedList')}
-                      >
-                        &bull;
-                      </button>
-                      <button
-                        type="button"
-                        className="toolbar-btn"
-                        title="Insert link"
-                        onClick={() => execFormat('createLink')}
-                      >
-                        🔗
-                      </button>
-                      <span className="toolbar-divider" />
-                      <button
-                        type="button"
-                        className={`toolbar-btn ${htmlMode ? 'active' : ''}`}
-                        title="Toggle HTML source"
-                        onClick={toggleHtmlMode}
-                      >
-                        &lt;/&gt;
-                      </button>
+                <div>
+                  <label className={label}>Body</label>
+                  <div className="overflow-hidden rounded-[10px] border border-solid border-[#D5DEDB]">
+                    <div className="flex items-center gap-2 border-0 border-b border-solid border-[#D5DEDB] bg-[#F3F5F4] px-3 py-2">
+                      <button type="button" className={tool()} title="Bold" onClick={() => execFormat('bold')}><strong>B</strong></button>
+                      <button type="button" className={tool()} title="Italic" onClick={() => execFormat('italic')}><em>I</em></button>
+                      <button type="button" className={tool()} title="Underline" onClick={() => execFormat('underline')}><u>U</u></button>
+                      <button type="button" className={tool()} title="Bullet list" onClick={() => execFormat('insertUnorderedList')}>&bull;</button>
+                      <button type="button" className={tool()} title="Insert link" onClick={() => execFormat('createLink')}>🔗</button>
+                      <button type="button" className={tool(htmlMode)} title="Toggle HTML source" onClick={toggleHtmlMode}>&lt;/&gt;</button>
                     </div>
-
                     {!htmlMode ? (
                       <div
                         ref={editorRef}
                         id="bodyEditor"
-                        className="rich-editor-content"
+                        className="min-h-40 p-3.5 text-sm outline-none [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline empty:before:content-[attr(data-placeholder)] empty:before:text-[#5B6B67]"
                         contentEditable
                         data-placeholder="Write your email message here…"
                         onInput={(e) => setBodyHtml(e.currentTarget.innerHTML)}
                       />
                     ) : (
-                      <textarea
-                        id="bodySource"
-                        className="hub-textarea"
-                        rows={9}
-                        style={{ border: 'none', borderRadius: 0 }}
-                        value={bodyHtml}
-                        onChange={(e) => setBodyHtml(e.target.value)}
-                      />
+                      <textarea id="bodySource" className="box-border w-full border-0 p-3.5 text-sm outline-none" rows={9} value={bodyHtml} onChange={(e) => setBodyHtml(e.target.value)} />
                     )}
                   </div>
                 </div>
               </section>
             )}
+
+            {/* Send results */}
+            {results && (
+              <section id="resultsPanel" className={card}>
+                <div className="flex items-center justify-between">
+                  <h2 className={title}>Send results</h2>
+                  <button type="button" className={outlineBtn} onClick={() => setResults(null)}>✕ Close</button>
+                </div>
+                <p id="resultSummary" className={muted}>
+                  Sent: {results.sent || results.results?.filter((r) => r.status === 'sent').length || 0} &middot; Failed: {results.failed || results.results?.filter((r) => r.status === 'failed').length || 0}
+                  {(results.skipped || results.results?.filter((r) => r.status === 'skipped').length || 0) > 0
+                    ? ` · Skipped: ${results.skipped || results.results?.filter((r) => r.status === 'skipped').length || 0}`
+                    : ''}
+                </p>
+                {results.results && results.results.length > 0 && (
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-sm">
+                      <thead className="text-xs text-[#5B6B67]">
+                        <tr>
+                          <th className="py-2 pr-3">Email</th>
+                          <th className="py-2 pr-3">Status</th>
+                          <th className="py-2">Message</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {results.results.map((r, i) => (
+                          <tr key={`${r.email}-${i}`} className="border-0 border-t border-solid border-[#EDF1F0]">
+                            <td className="py-3 pr-3">{r.email}</td>
+                            <td className="py-3 pr-3">
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
+                                  r.status === 'sent'
+                                    ? 'bg-[#DDF3EE] text-[#0B5F58]'
+                                    : r.status === 'skipped'
+                                      ? 'bg-[#FDF0D0] text-[#7A4B00]'
+                                      : 'bg-[#FDE4E4] text-[#B42318]'
+                                }`}
+                              >
+                                {r.status}
+                              </span>
+                            </td>
+                            <td className="py-3 text-[#5B6B67]">{r.error || (r.resendId ? `ID: ${r.resendId}` : 'Sent')}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            )}
           </div>
 
-          {/* Right Sticky Checklist Card */}
-          <aside id="ready-to-send-card" className="hub-card" style={{ position: 'sticky', top: '24px' }}>
-            <h2 className="hub-card-title" style={{ marginBottom: '14px' }}>
-              Ready to send?
-            </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '18px' }}>
+          {/* Checklist */}
+          <aside id="ready-to-send-card" className={`${card} min-[900px]:sticky min-[900px]:top-6`}>
+            <h2 className={title}>Ready to send?</h2>
+            <div className="flex flex-col gap-2.5">
               {[
                 { num: 1, label: 'Add Resend API key', done: hasApiKey },
                 { num: 2, label: 'Set From email', done: hasFromEmail },
@@ -787,62 +705,28 @@ export function EmailSenderPage() {
                 { num: 4, label: 'Select campaign type', done: hasMode },
                 { num: 5, label: 'Write subject & message', done: hasMessage },
               ].map((step) => (
-                <div
-                  key={step.num}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    fontSize: '13.5px',
-                    color: step.done ? 'var(--ink)' : 'var(--mute)',
-                    fontWeight: step.done ? 600 : 400,
-                  }}
-                >
-                  <span
-                    style={{
-                      width: '22px',
-                      height: '22px',
-                      borderRadius: '50%',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                      flexShrink: 0,
-                      background: step.done ? '#e6f4f0' : '#fef3c7',
-                      color: step.done ? '#0f766e' : '#b45309',
-                    }}
-                  >
+                <div key={step.num} className={`flex items-center gap-4 text-sm ${step.done ? 'font-semibold' : 'text-[#5B6B67]'}`}>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${step.done ? 'bg-[#DDF3EE] text-[#0B5F58]' : 'bg-[#FDF0D0] text-[#7A4B00]'}`}>
                     {step.num}
                   </span>
                   <span>{step.label}</span>
                 </div>
               ))}
             </div>
-
+            <div className="rounded-xl bg-[#F3F5F4] p-3 text-sm text-[#5B6B67]">
+              Free plan: 3,000 emails a month, 100 a day.
+            </div>
             {validationMsg && (
-              <div id="validationMsg" className="alert-error" style={{ marginBottom: '12px' }}>
-                {validationMsg}
-              </div>
+              <div id="validationMsg" className="rounded-[10px] bg-[#FDE4E4] p-3 text-sm text-[#B42318]">{validationMsg}</div>
             )}
-
-            <button
-              id="sendBtn"
-              type="submit"
-              className="btn-primary btn-email"
-              style={{ width: '100%' }}
-              disabled={!allReady || sending}
-            >
-              {sending
-                ? 'Sending…'
-                : currentMode === 'sequence'
-                  ? 'Start Automated Sequence'
-                  : 'Send emails'}
+            <button id="sendBtn" type="submit" className={`${primaryBtn} w-full`} disabled={!allReady || sending}>
+              {sending ? 'Sending…' : currentMode === 'sequence' ? 'Start Automated Sequence' : 'Send emails'}
             </button>
           </aside>
         </div>
       </form>
 
+<<<<<<< HEAD
       {/* Send Results Panel */}
       {results && (
         <section id="resultsPanel" className="hub-card results-panel">
@@ -897,40 +781,29 @@ export function EmailSenderPage() {
       )}
 
       {/* Sequence Started Success Modal */}
+=======
+      {/* Sequence started modal */}
+>>>>>>> 7401aa3 (resolved error in email-campaing)
       {seqSuccessOpen && (
         <div
           id="seq-success-modal"
-          className="hub-modal-backdrop open"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSeqSuccessOpen(false);
           }}
         >
-          <div className="hub-modal-card">
-            <div className="hub-modal-header">
-              <div className="hub-modal-icon icon-email">✓</div>
-              <div>
-                <h3 className="hub-modal-title">Automated Sequence Started</h3>
-              </div>
+          <div className={`${card} w-full max-w-md`}>
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F4F1] text-[#0F766E]">✓</div>
+              <h3 className={title}>Automated Sequence Started</h3>
             </div>
-            <p className="hub-modal-message">
+            <p className={muted}>
               Your automated email sequence &ldquo;{seqName}&rdquo; has been created and scheduled for{' '}
               {recipients.length} recipient(s).
             </p>
-            <div className="hub-modal-actions">
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setSeqSuccessOpen(false)}
-              >
-                Close
-              </button>
-              <Link
-                to="/campaigns"
-                className="btn-primary btn-email"
-                style={{ textDecoration: 'none' }}
-              >
-                View in Campaigns →
-              </Link>
+            <div className="flex justify-end gap-2">
+              <button type="button" className={outlineBtn} onClick={() => setSeqSuccessOpen(false)}>Close</button>
+              <Link to="/campaigns" className={primaryBtn}>View in Campaigns →</Link>
             </div>
           </div>
         </div>
@@ -948,6 +821,6 @@ export function EmailSenderPage() {
           onCancel={() => setAlertModal(null)}
         />
       )}
-    </>
+    </div>
   );
 }

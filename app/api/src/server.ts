@@ -20,6 +20,8 @@ import { createLinkedInService } from './modules/linkedin/linkedin.service.js';
 import { createUnipileClient } from './modules/linkedin/unipile.client.js';
 import { createOnboardingRouter } from './modules/onboarding/onboarding.routes.js';
 import { createTrackingRouter } from './modules/tracking/tracking.routes.js';
+import { createCampaignsRouter } from './modules/campaigns/campaigns.routes.js';
+import { startSequenceCron } from './jobs/sequenceCron.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -78,6 +80,8 @@ export function createApp() {
   // Protected Domain Feature APIs
   app.use('/api', createTrackingRouter({ requireAuth }));
   app.use('/api', requireAuth, createEmailRouter());
+  app.use('/api/campaigns', requireAuth, createCampaignsRouter());
+  startSequenceCron();
   app.use(
     '/api/linkedin',
     requireAuth,

@@ -293,7 +293,9 @@ export function CampaignsPage() {
                   </h2>
                   {(() => {
                     const completedSteps = details.steps.filter((s) =>
-                      details.enrollments.some((e) => Number(e.current_step) >= Number(s.step_number))
+                      details.enrollments.some(
+                        (e) => e.status === 'completed' || Number(e.current_step) > Number(s.step_number)
+                      )
                     ).length;
                     return (
                       <span
@@ -371,12 +373,13 @@ export function CampaignsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
               {details.steps.map((s, idx) => {
                 const sentEnrollments = details.enrollments.filter(
-                  (e) => Number(e.current_step) >= Number(s.step_number)
+                  (e) => e.status === 'completed' || Number(e.current_step) > Number(s.step_number)
                 );
                 const isSent = sentEnrollments.length > 0;
                 const scheduledEnrollment = details.enrollments.find(
                   (e) =>
-                    Number(e.current_step) < Number(s.step_number) &&
+                    Number(e.current_step) === Number(s.step_number) &&
+                    e.status !== 'completed' &&
                     e.status !== 'Completed' &&
                     e.status !== 'Stopped' &&
                     e.status !== 'Unsubscribed'
@@ -441,8 +444,20 @@ export function CampaignsPage() {
                               fontWeight: 600,
                             }}
                           >
-                            {isSent ? `Sent ${sentEnrollments.length}/${details.enrollments.length}` : 'Scheduled'}
+                            {isSent ? `Sent ${s.step_number}/${details.steps.length}` : 'Scheduled'}
                           </span>
+                          {isSent && ((s as { sent_at?: string | null }).sent_at || sentEnrollments[0]?.last_sent_at) && (
+                            <span style={{ fontSize: '11.5px', color: 'var(--mute)' }}>
+                              Sent at{' '}
+                              {new Date(
+                                ((s as { sent_at?: string | null }).sent_at || sentEnrollments[0]?.last_sent_at)!
+                              ).toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                                second: '2-digit',
+                              })}
+                            </span>
+                          )}
                         </div>
                         {!isSent && !isEditing && (
                           <button
