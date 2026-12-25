@@ -1,7 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from '@/modules/auth/AuthContext';
+import { AuthProvider, useAuth } from '@/modules/auth/AuthContext';
 import { ForgotPasswordPage } from '@/modules/auth/pages/ForgotPasswordPage';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
 import { ResetPasswordPage } from '@/modules/auth/pages/ResetPasswordPage';
 import { CampaignsPage } from '@/modules/campaigns/pages/CampaignsPage';
 import { EmailSenderPage } from '@/modules/email/pages/EmailSenderPage';
@@ -18,6 +19,14 @@ import { TrackingPage } from '@/modules/tracking/pages/TrackingPage';
 import { Layout } from '@/shared/components/Layout';
 import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
 
+function AdminRegisterRoute() {
+  const { user } = useAuth();
+  if (user?.email?.toLowerCase() !== 'jigar.shah@mettlebyte.com') {
+    return <Navigate to="/home" replace />;
+  }
+  return <RegisterPage />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -32,7 +41,6 @@ export function App() {
 
           {/* Auth Routes */}
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
@@ -47,6 +55,7 @@ export function App() {
               <Route path="/leads" element={<LeadsPage />} />
               <Route path="/lead-finder" element={<LeadFinderPage />} />
               <Route path="/onboarding" element={<OnboardingPage />} />
+              <Route path="/signup" element={<AdminRegisterRoute />} />
             </Route>
           </Route>
 

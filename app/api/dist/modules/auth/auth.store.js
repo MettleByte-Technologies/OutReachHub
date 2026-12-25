@@ -13,6 +13,18 @@ export class AuthStore {
         this.usersFile = options.usersFile ?? process.env.USERS_FILE ?? null;
         this.sessionsFile = options.sessionsFile ?? process.env.SESSIONS_FILE ?? null;
         this.initDefaultUser();
+        void this.ensureDefaultAdmin().catch(() => { });
+    }
+    async ensureDefaultAdmin() {
+        const pool = getPool();
+        if (!pool)
+            return;
+        const email = 'jigar.shah@mettlebyte.com';
+        const existing = await pool.query('SELECT id FROM users WHERE email = $1', [email]);
+        if (existing.rows.length > 0)
+            return;
+        const password = process.env.DEFAULT_ADMIN_PASSWORD || 'Admin@1234';
+        await this.createUser({ name: 'Jigar Shah', email, password });
     }
     hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
         const hash = crypto.scryptSync(password, salt, 64).toString('hex');

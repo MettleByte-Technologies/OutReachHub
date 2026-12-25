@@ -235,8 +235,7 @@ export function EmailSenderPage() {
   const tab = 'border-0 bg-transparent px-0 py-2.5 text-sm cursor-pointer no-underline';
   const segWrap = 'inline-flex self-start flex-wrap bg-[#EEF2F1] rounded-full p-1 gap-1';
   const seg = (on: boolean) =>
-    `border-0 rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${
-      on ? 'bg-[#0F766E] text-white' : 'bg-transparent text-[#4A5B57]'
+    `border-0 rounded-full px-4 py-2 text-[13px] font-semibold cursor-pointer ${on ? 'bg-[#0F766E] text-white' : 'bg-transparent text-[#4A5B57]'
     }`;
   const tool = (on = false) =>
     `border-0 rounded px-2 py-1 text-sm cursor-pointer ${on ? 'bg-[#DDF3EE] text-[#0B5F58]' : 'bg-transparent'}`;
@@ -258,7 +257,6 @@ export function EmailSenderPage() {
       </div>
 
       <form id="emailForm" onSubmit={handleSubmit}>
-<<<<<<< HEAD
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6 items-start">
           {/* Left Column */}
           <div>
@@ -281,24 +279,6 @@ export function EmailSenderPage() {
                       id="apiKey"
                       type={showApiKey ? 'text' : 'password'}
                       className="hub-input pr-10"
-=======
-        <div className="grid grid-cols-1 min-[900px]:grid-cols-[1fr_320px] gap-5 items-start">
-          <div className="flex min-w-0 flex-col gap-5">
-            {/* Sender */}
-            <section id="sec-sender" className={card}>
-              <div>
-                <h2 className={title}>Sender</h2>
-                <p className={muted}>Your Resend credentials and sender identity.</p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label htmlFor="apiKey" className={label}>Resend API key</label>
-                  <div className="relative">
-                    <input
-                      id="apiKey"
-                      type={showApiKey ? 'text' : 'password'}
-                      className={`${input} pr-11`}
->>>>>>> 7401aa3 (resolved error in email-campaing)
                       placeholder="re_xxxxxxxxxxxxxxxxx"
                       autoComplete="off"
                       value={apiKey}
@@ -306,17 +286,12 @@ export function EmailSenderPage() {
                     />
                     <button
                       type="button"
-<<<<<<< HEAD
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer bg-transparent border-0 p-1 flex items-center justify-center"
-=======
-                      className="absolute right-3 top-1/2 -translate-y-1/2 flex border-0 bg-transparent p-0 text-[#5B6B67] cursor-pointer"
->>>>>>> 7401aa3 (resolved error in email-campaing)
                       onClick={() => setShowApiKey((v) => !v)}
                       aria-label="Toggle API key visibility"
                     >
                       <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
                         <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-<<<<<<< HEAD
                         <path
                           fillRule="evenodd"
                           d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z"
@@ -357,24 +332,6 @@ export function EmailSenderPage() {
                   value={fromName}
                   onChange={(e) => setFromName(e.target.value)}
                 />
-=======
-                        <path fillRule="evenodd" clipRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" />
-                      </svg>
-                    </button>
-                  </div>
-                  <span className="mt-1 block text-xs text-[#5B6B67]">
-                    Used only for this send. Never stored on the server.
-                  </span>
-                </div>
-                <div>
-                  <label htmlFor="fromEmail" className={label}>From email</label>
-                  <input id="fromEmail" type="email" className={input} placeholder="you@yourdomain.com" value={fromEmail} onChange={(e) => setFromEmail(e.target.value)} />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="fromName" className={label}>Display name (optional)</label>
-                <input id="fromName" type="text" className={input} placeholder="MettleByte Technologies" value={fromName} onChange={(e) => setFromName(e.target.value)} />
->>>>>>> 7401aa3 (resolved error in email-campaing)
               </div>
             </section>
 
@@ -395,10 +352,9 @@ export function EmailSenderPage() {
                 <div className="flex flex-col gap-3">
                   <label
                     htmlFor="excelFile"
-<<<<<<< HEAD
                     className={`flex flex-col items-center justify-center w-full rounded-xl border-2 border-dashed px-6 py-8 text-center cursor-pointer transition-all ${isDragOver
-                        ? 'border-primary bg-primary/10'
-                        : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'
+                      ? 'border-primary bg-primary/10'
+                      : 'border-primary/40 bg-primary/5 hover:border-primary hover:bg-primary/10'
                       }`}
                     onDragEnter={(e) => {
                       e.preventDefault();
@@ -408,13 +364,6 @@ export function EmailSenderPage() {
                       e.preventDefault();
                       setIsDragOver(true);
                     }}
-=======
-                    className={`flex min-h-[130px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed text-center ${
-                      isDragOver ? 'border-[#0F766E] bg-[#E6F4F1]' : 'border-[#B8C7C3] bg-[#FAFCFB]'
-                    }`}
-                    onDragEnter={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                    onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
->>>>>>> 7401aa3 (resolved error in email-campaing)
                     onDragLeave={() => setIsDragOver(false)}
                     onDrop={handleDrop}
                   >
@@ -429,7 +378,6 @@ export function EmailSenderPage() {
                         if (file) void processFile(file);
                       }}
                     />
-<<<<<<< HEAD
                     <div className="w-11 h-11 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
                       <svg
                         width="22"
@@ -453,10 +401,6 @@ export function EmailSenderPage() {
                     <span className="text-xs text-slate-500 mt-1">
                       Supports .xlsx, .xls, or .csv
                     </span>
-=======
-                    <span className="text-sm"><strong>Click to choose</strong> or drag &amp; drop a file</span>
-                    <span className="text-[13px] text-[#5B6B67]">.xlsx, .xls or .csv</span>
->>>>>>> 7401aa3 (resolved error in email-campaing)
                   </label>
 
                   {uploadedFileName && (
@@ -645,7 +589,7 @@ export function EmailSenderPage() {
 
             {/* Send results */}
             {results && (
-              <section id="resultsPanel" className={card}>
+              <section id="resultsPanel" className={`${card} mt-5`}>
                 <div className="flex items-center justify-between">
                   <h2 className={title}>Send results</h2>
                   <button type="button" className={outlineBtn} onClick={() => setResults(null)}>✕ Close</button>
@@ -672,13 +616,12 @@ export function EmailSenderPage() {
                             <td className="py-3 pr-3">{r.email}</td>
                             <td className="py-3 pr-3">
                               <span
-                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                                  r.status === 'sent'
-                                    ? 'bg-[#DDF3EE] text-[#0B5F58]'
-                                    : r.status === 'skipped'
-                                      ? 'bg-[#FDF0D0] text-[#7A4B00]'
-                                      : 'bg-[#FDE4E4] text-[#B42318]'
-                                }`}
+                                className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.status === 'sent'
+                                  ? 'bg-[#DDF3EE] text-[#0B5F58]'
+                                  : r.status === 'skipped'
+                                    ? 'bg-[#FDF0D0] text-[#7A4B00]'
+                                    : 'bg-[#FDE4E4] text-[#B42318]'
+                                  }`}
                               >
                                 {r.status}
                               </span>
@@ -726,64 +669,7 @@ export function EmailSenderPage() {
         </div>
       </form>
 
-<<<<<<< HEAD
-      {/* Send Results Panel */}
-      {results && (
-        <section id="resultsPanel" className="hub-card results-panel">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-            <h2 className="hub-card-title" style={{ margin: 0 }}>
-              Send results
-            </h2>
-            <button type="button" className="btn-secondary" onClick={() => setResults(null)}>
-              ✕ Close
-            </button>
-          </div>
-          <p id="resultSummary" style={{ margin: '0 0 14px', fontSize: '14px', color: 'var(--mute)' }}>
-            Sent: {results.sent ?? 0} &middot; Failed: {results.failed ?? 0}
-            {results.skipped ? ` · Skipped: ${results.skipped}` : ''}
-          </p>
-          {results.results && results.results.length > 0 && (
-            <div className="hub-table-wrap">
-              <table className="hub-table">
-                <thead>
-                  <tr>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Message</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {results.results.map((r, i) => (
-                    <tr key={`${r.email}-${i}`}>
-                      <td>{r.email}</td>
-                      <td>
-                        <span
-                          className={`badge ${r.status === 'sent'
-                              ? 'opened'
-                              : r.status === 'skipped'
-                                ? 'pending'
-                                : 'complained'
-                            }`}
-                        >
-                          {r.status}
-                        </span>
-                      </td>
-                      <td style={{ color: 'var(--mute)' }}>
-                        {r.error || (r.resendId ? `ID: ${r.resendId}` : 'Sent')}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      )}
-
       {/* Sequence Started Success Modal */}
-=======
-      {/* Sequence started modal */}
->>>>>>> 7401aa3 (resolved error in email-campaing)
       {seqSuccessOpen && (
         <div
           id="seq-success-modal"

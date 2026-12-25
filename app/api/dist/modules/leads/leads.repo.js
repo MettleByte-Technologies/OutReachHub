@@ -91,7 +91,7 @@ export class LeadsRepository {
                 return true;
             });
         }
-        const [emailRes, liRes, suppressed] = await Promise.all([
+        const [emailRes, liRes, suppressed, campRes] = await Promise.all([
             pool
                 .query(`SELECT * FROM fn_leads_get_tracker_emails($1, $2)`, [uid, userEmail])
                 .catch(() => ({ rows: [] })),
@@ -99,7 +99,24 @@ export class LeadsRepository {
                 .query(`SELECT * FROM fn_leads_get_tracker_linkedin($1)`, [uid])
                 .catch(() => ({ rows: [] })),
             getSuppressedMap(uid),
+            pool
+                .query(`SELECT c.id, c.name AS campaign_name, c.status AS campaign_status,
+                  (SELECT COUNT(*)::int FROM campaign_steps cs WHERE cs.campaign_id = c.id) AS total_steps
+           FROM campaigns c
+           WHERE c.user_id = $1`, [uid])
+                .catch(() => ({ rows: [] })),
         ]);
+        const campaignById = new Map();
+        for (const cRow of campRes.rows) {
+            const cid = String(cRow.id || '');
+            if (!cid)
+                continue;
+            campaignById.set(cid, {
+                campaignName: String(cRow.campaign_name || ''),
+                campaignStatus: String(cRow.campaign_status || 'active'),
+                campaignTotalSteps: Number(cRow.total_steps) || 1,
+            });
+        }
         const emailToSlug = new Map();
         for (const row of emailRes.rows) {
             const em = String(row.recipient || '').trim().toLowerCase();
@@ -145,6 +162,7 @@ export class LeadsRepository {
             const liTime = liData ? new Date(liData.lastActivityAt || 0).getTime() : 0;
             const supEmailInfo = suppressed.byEmailInfo.get(addr);
             const appliedEmailSup = supEmailInfo && supEmailInfo.at >= emTime ? supEmailInfo.reason : null;
+            const campInfo = row.campaign_id ? campaignById.get(String(row.campaign_id)) : undefined;
             items.push({
                 contact: row.recipient,
                 email: row.recipient,
@@ -152,6 +170,10 @@ export class LeadsRepository {
                 emailStatus: appliedEmailSup || emailStatus,
                 emailSource: row.campaign_id ? 'Campaign' : 'One-time',
                 stepNumber: row.step_number || null,
+                campaignName: campInfo ? campInfo.campaignName : null,
+                campaignStatus: campInfo ? campInfo.campaignStatus : null,
+                campaignEmailsSent: campInfo ? Number(row.step_number) || 1 : null,
+                campaignTotalSteps: campInfo ? campInfo.campaignTotalSteps : null,
                 sourceName: row.source_name || 'Manual',
                 linkedin: liData ? liData.linkedin : '',
                 linkedinUrl: liData ? liData.linkedinUrl : '',

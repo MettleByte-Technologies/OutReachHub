@@ -18,8 +18,13 @@ export class CampaignsService {
     return campaignsRepo.listByUser(userId);
   }
 
-  create(input: CreateCampaignInput) {
-    return campaignsRepo.create(input);
+  async create(input: CreateCampaignInput) {
+    const campaign = await campaignsRepo.create(input);
+    // Trigger immediate send for due step-1 enrollments without waiting for the next cron tick
+    void this.processDueEnrollments().catch((err) => {
+      console.error('[campaigns] immediate processDueEnrollments error:', err);
+    });
+    return campaign;
   }
 
   getById(userId: string, campaignId: string) {

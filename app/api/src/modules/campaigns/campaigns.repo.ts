@@ -280,9 +280,8 @@ export class CampaignsRepo {
     if (cRes.rows.length === 0) return null;
 
     const stepsRes = await pool.query(
-      `SELECT cs.id, cs.campaign_id, cs.step_number, cs.subject, cs.body, cs.delay_days, cs.delay_hours, cs.delay_minutes,
-              (SELECT MAX(es.sent_at) FROM email_sends es WHERE es.campaign_id = cs.campaign_id AND es.step_number = cs.step_number) AS sent_at
-       FROM campaign_steps cs WHERE cs.campaign_id = $1 ORDER BY cs.step_number ASC`,
+      `SELECT id, campaign_id, step_number, subject, body, delay_days, delay_hours, delay_minutes
+       FROM campaign_steps WHERE campaign_id = $1 ORDER BY step_number ASC`,
       [campaignId]
     );
     const enrollRes = await pool.query(

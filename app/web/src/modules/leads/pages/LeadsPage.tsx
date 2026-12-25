@@ -341,8 +341,11 @@ export function LeadsPage() {
             </thead>
             <tbody>
               {filteredLeads.map((l, idx) => {
+                const statusLabel = l.campaignStatus
+                  ? l.campaignStatus.charAt(0).toUpperCase() + l.campaignStatus.slice(1)
+                  : 'Active';
                 const emailSubLabel = l.campaignName
-                  ? `${l.campaignName} (${l.campaignStatus || 'Active'} · ${l.campaignEmailsSent ?? 0}/${l.campaignTotalSteps ?? 1})`
+                  ? `Campaign\n(${statusLabel} · ${l.campaignEmailsSent ?? 0}/${l.campaignTotalSteps ?? 1})`
                   : l.email
                     ? 'One-time'
                     : '—';
@@ -378,7 +381,15 @@ export function LeadsPage() {
                             {l.emailStatus}
                           </span>
                           <div style={{ fontSize: '11.5px', color: 'var(--mute)', marginTop: '3px' }}>
+                          <div
+                            style={{
+                              whiteSpace: 'pre-line',
+                              color: l.campaignName ? '#0F766E' : undefined,
+                              fontWeight: l.campaignName ? 600 : undefined,
+                            }}
+                          >
                             {emailSubLabel}
+                          </div>
                           </div>
                         </div>
                       ) : (
